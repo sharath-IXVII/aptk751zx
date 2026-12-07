@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
-      - run: pip install -q google-api-python-client google-auth python-dotenv
+      - run: pip install -q google-api-python-client google-auth python-dotenv edge-tts
       - run: gh release view avatarmax >/dev/null 2>&1 || gh release create avatarmax -t "AVATAR MAX clips" -n "Generated reel clips"
         env: {GH_TOKEN: "${{ github.token }}"}
       - run: python avatarmax/post.py
