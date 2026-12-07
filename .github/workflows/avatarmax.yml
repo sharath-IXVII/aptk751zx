@@ -1,0 +1,35 @@
+name: AVATAR MAX reels
+on:
+  schedule:
+    - cron: "37 6 * * *"    # 12:07 IST
+    - cron: "37 12 * * *"   # 18:07 IST
+  push:
+    paths: ["avatarmax/jobs.json"]
+  workflow_dispatch:
+    inputs:
+      post: {description: "also post the next part", default: "1"}
+permissions: {contents: write}
+concurrency: {group: avatarmax, cancel-in-progress: false}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+      - run: pip install -q google-api-python-client google-auth python-dotenv
+      - run: gh release view avatarmax >/dev/null 2>&1 || gh release create avatarmax -t "AVATAR MAX clips" -n "Generated reel clips"
+        env: {GH_TOKEN: "${{ github.token }}"}
+      - run: python avatarmax/post.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+          POST: ${{ github.event_name == 'schedule' && '1' || (github.event_name == 'workflow_dispatch' && inputs.post || '0') }}
+          YT_PRIVACY: public
+          YT_CATEGORY: "24"
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      - run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add avatarmax/posted.json; git diff --cached --quiet || (git commit -m "AVATAR MAX: posted [skip ci]" && git pull --rebase -q && git push)
