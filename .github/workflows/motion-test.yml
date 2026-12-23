@@ -1,0 +1,19 @@
+name: Motion test
+on: {push: {branches: [test/picture-models], paths: [motion_test.py]}}
+permissions: {contents: write}
+jobs:
+  motion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          pip install -q torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu; pip install -q diffusers==0.35.2 transformers==4.57.1 accelerate sentencepiece protobuf imageio imageio-ffmpeg safetensors
+          python motion_test.py
+      - if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan preview-motion; git rm -rfq --cached .; git add -f out; git commit -qm "Preview motion"; git push -qf origin preview-motion
