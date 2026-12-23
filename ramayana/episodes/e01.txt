@@ -1,118 +1,109 @@
-# Episode 1. Source: Valmiki Ramayana, Bala Kanda, sargas 5-18.
+# Episode 1. Source: Valmiki Ramayana, Bala Kanda, sargas 5-19. Told in pictures.
+# SHOT mood | camera | effects | seconds | what we see | what moves
 TITLE The Demon Who Forgot to Fear Men
 HOOK He asked to be safe from the gods. He forgot to ask about us.
 
 PART The Boon
-SHOT dread | push | embers | wide shot, a black golden city on a storm-lashed island cliff at night, lightning, burning sky, ancient towers of Lanka
-NARRATOR: There was once a king whom even the wind was afraid to touch.
-SHOT dread | rise | embers | low angle, {RAVANA} standing before a colossal fire in a dark throne hall
-NARRATOR: His name was Ravana, lord of Lanka. And his power began with a sacrifice.
-SHOT wonder | push | embers | {RAVANA} without crown, meditating cross-legged amid a ring of fire on a mountain peak, starry sky
-NARRATOR: For ages he stood in fire and hunger, praying, until the creator himself came down.
-SHOT wonder | pull | motes | {BRAHMA} appearing in blinding golden light above a mountain peak, tiny kneeling figure below
-BRAHMA: Rise, Ravana. Ask, and it is yours.
-SHOT dread | push | embers | close-up of {RAVANA}, face lit by golden light, a slow proud smile
-RAVANA: Let no god kill me. No demon. No spirit of the sky, no serpent of the deep.
-SHOT wonder | push | motes | close-up of {BRAHMA}, sorrowful knowing eyes, golden light
-BRAHMA: And men, Ravana? You have said nothing of men.
-SHOT dread | left | embers | {RAVANA} laughing, head thrown back, firelight, dark hall
-RAVANA: Men? Why would I fear my food?
-SHOT dread | pull | embers | {RAVANA} on a gigantic golden throne, terrified celestial beings bowing in chains of shadow, dark palace
-NARRATOR: With that laugh, he became untouchable. He broke the prayers of sages. He humbled the gods in their own halls.
-SHOT wonder | rise | motes | a host of radiant Indian gods gathered on clouds before {VISHNU}, resting upon a cosmic ocean, stars
-NARRATOR: So the gods went to Vishnu, the protector of the worlds. And Vishnu had heard that laugh too.
-SHOT grand | push | motes | close-up of {VISHNU}, gentle resolute eyes, cosmic light
-VISHNU: He never feared a man. Then I will be born as one.
-SHOT serene | push | motes | aerial view of a glorious ancient Indian city of white and gold palaces beside a wide river at sunrise, birds
-NARRATOR: But born where? And to whom?
+SHOT dread | push | embers | 4 | a lone barefoot man with matted hair, seen from behind, walking up a black mountain through falling ash at night | he walks slowly uphill, ash falls, his cloth whips in the wind
+SHOT dread | right | embers | 4 | {RAVANA_ASCETIC} sitting cross-legged inside a ring of fire on a mountain peak, eyes closed | flames rise around him, he does not move
+SHOT wonder | pull | motes | 4 | the same mountain peak in deep snow, {RAVANA_ASCETIC} still sitting, covered in frost, the fire burnt out | snow falls, his breath steams
+SHOT wonder | rise | motes | 4 | tiny figure of a seated ascetic on a mountain peak beneath a sky splitting open with golden light | golden light pours down through the clouds
+SHOT wonder | push | motes | 4 | {BRAHMA} floating in golden light above a snowy mountain peak | the light pulses, his robes drift
+BRAHMA: Ask.
+SHOT dread | push | embers | 5 | close-up of {RAVANA_ASCETIC}, frost melting on his face, eyes opening, golden light on his skin | his eyes open wide and burn with ambition
+RAVANA: Let no god kill me. No demon. No spirit.
+SHOT wonder | push | motes | 4 | close-up of {BRAHMA}, sorrowful, one hand raised | he slowly raises his hand
+BRAHMA: And men?
+SHOT dread | left | embers | 4 | {RAVANA_ASCETIC} laughing on a mountain peak, head thrown back, storm clouds behind | he laughs, throwing his head back
+RAVANA: Men? Men are ants.
+SHOT dread | push | embers | 4 | macro shot of a single tiny ant walking across the huge open palm of a man, firelight | the ant walks across the palm, the fingers slowly close
+SHOT grand | rise | embers | 4 | {RAVANA} standing up in full golden armour as lightning strikes the peak behind him | he rises to full height, cloak billowing, lightning flashes
+SHOT dread | push | embers | 5 | a colossal golden city on a sea cliff at night, black smoke, burning torches, lightning | waves crash, smoke drifts, lightning flashes
+PLACE LANKA
+SHOT dread | left | dust | 4 | {RAVANA} striding through a dark palace hall while hundreds of bowing courtiers press their foreheads to the floor | he strides forward, people bow as he passes
+SHOT dread | pull | embers | 5 | a forest hermitage burning at night, elderly hermits running from horned shadows made of smoke | hermits run, flames spread, smoke shadows swoop
+SHOT sorrow | push | dust | 4 | close-up of an old hermit's hands holding a broken clay lamp, its flame going out, burnt ground | the small flame flickers and dies
+SHOT wonder | rise | motes | 5 | {VISHNU} resting upon the coils of a giant serpent on a cosmic ocean of stars, eyes closed | stars drift, the ocean glows softly
+SHOT grand | push | motes | 5 | extreme close-up of {VISHNU}, his eyes just opened, a tiny lamp flame reflected in them | his eyes slowly open, light grows
+VISHNU: Then I will be a man.
 
-PART The King With No Son
-SHOT serene | right | birds | ancient Indian city of Ayodhya beside the Sarayu river at golden sunrise, temple flags, boats, stone steps
-NARRATOR: On the banks of the Sarayu stood Ayodhya, the city that could not be conquered.
-SHOT serene | left | dust | a busy joyful ancient Indian market street, flower sellers, elephants, silk canopies, children running
-NARRATOR: No one there went hungry. No door was locked. Its king, Dasharatha, loved his people like a father.
-SHOT sorrow | push | dust | {DASHARATHA} alone on a palace balcony at dusk, looking down at children playing in the street far below
-NARRATOR: But every evening he stood at his window and watched other people's children go home.
-SHOT sorrow | push | dust | an empty ornate golden cradle in a dark palace room, a single beam of moonlight, dust in the air
-NARRATOR: He had three queens. He had grown old. And the cradle in his palace had always been empty.
-SHOT sorrow | right | dust | {KAUSALYA} placing her hand on the shoulder of {DASHARATHA}, lamp-lit palace chamber at night
-KAUSALYA: You are not sleeping again, my lord.
-SHOT sorrow | push | dust | close-up of {DASHARATHA}, wet eyes, lamp light on his face
-DASHARATHA: When I close my eyes, Kausalya, I see my ancestors. They ask me who comes after.
-SHOT serene | left | motes | {VASISHTHA} seated beneath a huge banyan tree in a palace courtyard, {DASHARATHA} kneeling before him at dawn
-DASHARATHA: Teacher, I have won every war I ever fought. I cannot win this one.
-SHOT serene | push | motes | close-up of {VASISHTHA}, compassionate smile, morning light through leaves
-VASISHTHA: This is not a war, my king. It is a prayer. Stop fighting, and ask.
-SHOT wonder | pull | motes | {RISHYASRINGA} walking out of a misty ancient forest with deer beside him, sunbeams through giant trees
-NARRATOR: They sent for a young sage named Rishyasringa, raised so deep in the forest that he had never learned to lie.
-SHOT grand | rise | embers | a vast sacred fire altar on a river bank at twilight, hundreds of Indian priests with torches, golden canopies
-NARRATOR: And on the bank of the river, a great fire was lit. What would come out of it?
+PART The Empty Cradle
+SHOT serene | push | birds | 5 | aerial view of a vast white and gold ancient Indian city beside a wide river at sunrise | birds fly, river glitters, flags wave
+PLACE AYODHYA
+SHOT serene | left | dust | 4 | a busy ancient Indian market street, flower sellers, an elephant, silk canopies, laughing people | crowd moves, elephant walks, cloth sways
+SHOT serene | right | birds | 4 | a father lifting his small laughing son onto his shoulders in a sunlit ancient Indian street | the father lifts the boy, both laugh
+SHOT sorrow | pull | dust | 5 | {DASHARATHA} standing alone high on a palace balcony, looking down at the street | he watches, wind moves his robes, his smile fades
+SHOT sorrow | push | dust | 4 | close-up of {DASHARATHA} on the balcony at dusk, wet eyes | he blinks slowly and looks down
+SHOT sorrow | right | dust | 4 | {DASHARATHA} walking alone down an enormous empty palace corridor, one lamp in his hand, long shadow | he walks slowly, the lamp flame trembles
+SHOT sorrow | push | dust | 5 | an ornate empty golden cradle in a dark room, a beam of moonlight, dust in the air | the empty cradle rocks slightly, dust drifts
+SHOT sorrow | push | dust | 4 | close-up of an old king's ringed hand touching the edge of an empty golden cradle, moonlight | the hand slowly pushes the cradle, it rocks
+SHOT sorrow | left | dust | 4 | {KAUSALYA} standing in a dark doorway holding a lamp, watching with tears | the lamplight flickers on her face, a tear falls
+SHOT sorrow | push | dust | 5 | {KAUSALYA} resting her head on the shoulder of {DASHARATHA} beside an empty golden cradle, moonlight | she leans on his shoulder, he closes his eyes
+KAUSALYA: Ask them once more, my lord.
+SHOT wonder | rise | birds | 4 | {DASHARATHA} without crown, barefoot, walking up stone temple steps at dawn | he climbs the steps slowly, mist moves
+SHOT serene | push | motes | 5 | {DASHARATHA} kneeling and touching the feet of {VASISHTHA} under a giant banyan tree at dawn | he bows down, the old sage places a hand on his head
+VASISHTHA: Light the fire.
+SHOT wonder | left | motes | 4 | {RISHYASRINGA} walking out of a misty ancient forest, deer walking beside him, sunbeams | he walks forward, deer follow, mist drifts
+SHOT grand | rise | embers | 4 | hundreds of torches moving along a river bank toward a huge square brick altar at twilight | torches move, their reflections ripple
+SHOT grand | push | embers | 5 | close-up of a burning torch touching the wood of a huge fire altar, first flame catching, night | the wood catches fire, sparks jump
 
 PART The Fire Answers
-SHOT wonder | push | embers | {RISHYASRINGA} pouring ghee into a blazing square brick fire altar, priests chanting around him, night
-NARRATOR: Day and night the priests sang. Day and night the old king fed the flames.
-SHOT wonder | push | embers | close-up of {DASHARATHA} praying with folded hands, eyes closed, face glowing in firelight, sparks
-DASHARATHA: I ask for nothing I can hold in my fist. Only someone to love, and to leave this kingdom to.
-SHOT wonder | left | embers | the sacred fire turning white and gold, wind bending all torches toward it, priests shielding their eyes, night
-NARRATOR: Then the wind stopped. The chanting stopped. And the fire stood up.
-SHOT grand | rise | embers | {FIREBEING} rising out of the sacred fire, towering over tiny kneeling priests, night sky
-NARRATOR: Out of the flames rose a being as bright as the sun, and in his arms was a golden bowl.
-SHOT grand | push | embers | close-up of {FIREBEING}, glowing kind eyes, flames for hair
-FIREBEING: King of Ayodhya, the gods have heard you. Give this to your queens. Your house will not be empty again.
-SHOT wonder | pull | embers | {DASHARATHA} kneeling and receiving a shining golden bowl with trembling hands, warm light on his tears
-NARRATOR: Dasharatha held that bowl the way a starving man holds bread.
-SHOT serene | right | motes | {KAUSALYA} drinking from a small golden cup, lamp-lit royal chamber, flowers
-NARRATOR: To Kausalya, his first queen, he gave half.
-SHOT serene | left | motes | {SUMITRA} and {KAIKEYI} seated together receiving small golden cups, lamp-lit royal chamber
-NARRATOR: To Sumitra, a quarter. To Kaikeyi, an eighth. Then he paused, and gave the last share to Sumitra again.
-SHOT wonder | push | motes | three small golden cups glowing softly on a silver tray, petals, darkness around
-NARRATOR: Remember that second cup. It is why one mother would have two sons.
-SHOT grand | rise | motes | night sky over an ancient Indian palace, five brilliant planets shining in a line, river reflecting stars
-NARRATOR: The seasons turned. Five planets climbed to their highest place in the sky. And in Kausalya's room, someone was about to cry for the first time.
+SHOT wonder | push | embers | 4 | {RISHYASRINGA} pouring ghee from a long wooden ladle into a blazing square fire altar at night | he pours, flames leap up
+SHOT wonder | right | embers | 4 | rows of white-robed Indian priests chanting around a fire altar at night, eyes closed, firelit faces | they sway and chant, sparks rise
+SHOT wonder | pull | embers | 4 | the same fire altar at sunrise, priests still seated, {DASHARATHA} still standing exhausted before the fire | smoke drifts, sun rises, he sways with tiredness
+SHOT sorrow | push | embers | 4 | close-up of {DASHARATHA}, exhausted face, hands folded, tears, firelight | his lips move in prayer, a tear runs down
+SHOT sorrow | push | embers | 4 | a sacred fire sinking to small red embers, grey smoke, night | the flames shrink, embers dim
+SHOT sorrow | left | dust | 4 | {DASHARATHA} lowering his folded hands, shoulders falling, dark night behind him | his hands fall, his head bows
+SHOT dread | push | dust | 4 | priests' torches on a dark river bank, every flame bending toward the altar, no one touching them | all the flames bend the same way
+SHOT grand | rise | embers | 5 | a gigantic pillar of white and gold fire exploding upward from an altar at night, priests falling back | fire bursts up into the sky, people shield their eyes
+SHOT grand | push | embers | 5 | {FIREBEING} rising out of the sacred fire, towering over tiny kneeling priests | the giant rises from the flames, sparks swirl
+SHOT wonder | push | embers | 4 | close-up of giant glowing hands of fire holding out a golden bowl with a silver lid | the hands slowly lower the bowl, light glows
+FIREBEING: For your queens.
+SHOT wonder | push | embers | 5 | {DASHARATHA} on his knees receiving a shining golden bowl with trembling hands, warm light on his tears | he takes the bowl, trembling, light on his face
+SHOT serene | left | dust | 4 | {DASHARATHA} hurrying barefoot down a palace corridor at dawn, clutching a glowing golden bowl to his chest | he hurries forward, robes flying, light swinging on the walls
+SHOT serene | right | motes | 4 | {KAUSALYA} drinking from a small golden cup, soft glow on her face | she drinks slowly, closes her eyes
+SHOT serene | left | motes | 4 | {SUMITRA} holding two small golden cups, one in each hand, surprised, {KAIKEYI} beside her holding one | she looks from one cup to the other and smiles
+SHOT sorrow | push | motes | 5 | an ornate golden cradle in a dark room, a first ray of warm sunlight falling on it | sunlight slowly fills the cradle
 
-PART Four Princes
-SHOT wonder | push | motes | golden light spilling from the doorway of a palace chamber at noon, maids in silk saris rushing joyfully
-NARRATOR: It was the ninth day of spring, when a baby's cry rang through the palace.
-SHOT serene | push | petals | {KAUSALYA} holding a newborn baby wrapped in yellow silk, soft divine glow, tears of joy
-KAUSALYA: Look at him, my lord. He is not crying any more. He is looking at us.
-SHOT serene | right | petals | {DASHARATHA} bending over a newborn baby in yellow silk, overwhelmed with joy, soft golden light
-NARRATOR: The king who had faced armies could not say a single word.
-SHOT grand | pull | petals | the whole city of Ayodhya celebrating, flower petals raining from the sky, drums, dancers, elephants, flags
-NARRATOR: Kaikeyi had a son. Then Sumitra had two. Flowers fell over Ayodhya, and people said the gods were throwing them.
-SHOT serene | push | motes | {VASISHTHA} blessing four newborn babies in golden cradles, three queens around, temple lamps
-VASISHTHA: Rama, who gives joy. Bharata, who carries. Lakshmana, the devoted. Shatrughna, who ends all enemies.
-SHOT serene | left | birds | four little Indian princes aged five laughing and running along river steps at sunset, splashing water
-NARRATOR: They grew up in pairs. Where Rama walked, Lakshmana walked. If Rama did not eat, Lakshmana would not eat.
-SHOT serene | right | dust | two little Indian princes practising archery with small wooden bows in a sunlit courtyard, old teacher watching
-NARRATOR: And Shatrughna followed Bharata the very same way, like a shadow that had chosen its sun.
-SHOT serene | push | dust | {RAMA15} drawing a longbow, perfect calm focus, morning light, training ground
-NARRATOR: Rama became the finest archer in the kingdom. But that is not why people loved him.
-SHOT serene | push | motes | {RAMA15} kneeling to help an old poor woman lift her water pot on a village road, warm light
-NARRATOR: They loved him because he always spoke first, and spoke gently, even to those who had nothing to give.
-SHOT dread | push | dust | heavy palace gates at dusk seen from inside, a long dark shadow of a man with a staff falling across the stone floor
-NARRATOR: Dasharatha believed his sorrow was over. Then someone knocked at the gate.
+PART Four Cradles
+SHOT wonder | rise | motes | 5 | five brilliant planets in a line above an ancient Indian palace at dusk, river reflecting them | the planets glow brighter, water ripples
+SHOT wonder | left | dust | 4 | {DASHARATHA} pacing outside a closed carved wooden door, lamps along the wall | he paces, stops, stares at the door
+SHOT wonder | push | motes | 4 | golden light shining from under a closed carved wooden door | the light under the door grows stronger
+SHOT wonder | push | motes | 4 | close-up of {DASHARATHA}, listening, breath held, golden light on his face | his eyes widen, his mouth trembles into a smile
+SHOT serene | push | petals | 5 | {KAUSALYA} in bed holding a newborn baby wrapped in yellow silk, soft divine glow | she looks down at the baby and smiles through tears
+SHOT serene | push | petals | 5 | close-up of an old king's ringed finger held by the tiny hand of a newborn baby, yellow silk | the tiny fingers close around the big finger
+DASHARATHA: Rama.
+SHOT grand | right | motes | 4 | four golden cradles side by side in a sunlit palace room, three queens in green, crimson and blue saris leaning over them | the queens rock the cradles
+SHOT grand | pull | petals | 5 | an ancient Indian city celebrating, flower petals raining from the sky, drums, dancers, elephants | people dance, petals pour down
+SHOT serene | left | birds | 4 | four little Indian princes running along river steps at sunset, splashing | the boys run and splash, laughing
+SHOT serene | right | dust | 4 | two little Indian princes sitting side by side, one in yellow silk pushing his plate of food to the other in blue silk | he pushes the plate over, the other smiles
+SHOT serene | push | dust | 4 | a little Indian prince in yellow silk struggling to draw a small wooden bow, the string slipping | he pulls, the string slips, he tries again
+SHOT grand | push | dust | 4 | {RAMA15} in the same training yard, drawing a full longbow, perfectly calm | he draws the bow smoothly and holds
+SHOT grand | right | dust | 4 | an arrow splitting another arrow in the centre of a wooden target, splinters flying | the arrow strikes and splits the first arrow
+SHOT serene | push | motes | 5 | {RAMA15} on one knee in a village street, bow laid on the ground, lifting a clay water pot onto the head of an old poor woman | he lifts the pot gently, she touches his cheek
+SHOT serene | pull | dust | 4 | {DASHARATHA} on his palace balcony, watching the street below with a full smile | he smiles, wind moves his robes
+SHOT dread | push | dust | 5 | a long dark shadow of a man with a staff falling across the stone floor of a palace gate at dusk | the shadow slowly stretches forward
 
 PART The Promise
-SHOT dread | push | dust | {VISHWAMITRA} walking through a grand palace gate, guards stepping back in fear, low sun behind him
-NARRATOR: The guards ran to the throne, out of breath. Vishwamitra had come.
-SHOT grand | left | dust | {DASHARATHA} hurrying down the steps of a magnificent throne hall to greet {VISHWAMITRA}
-DASHARATHA: Great sage, you honour this house! Ask for anything. Whatever it is, I will give it.
-SHOT dread | push | dust | close-up of {VISHWAMITRA}, burning unreadable eyes, throne hall behind him
-NARRATOR: The sage looked at him for a long moment.
-VISHWAMITRA: Be careful, king. You have just made a promise.
-SHOT dread | left | embers | a forest hermitage at night, demons made of black smoke flying above a small sacred fire, frightened sages
-VISHWAMITRA: Demons foul my sacred fire. They serve Ravana. I may not strike them in anger. I need a protector.
-SHOT sorrow | right | dust | {DASHARATHA} standing before rows of armoured soldiers in a throne hall, hand raised in offering
-DASHARATHA: Then take my army! Take me! I am old, but I can still hold a bow.
-SHOT dread | push | dust | extreme close-up of {VISHWAMITRA}, half his face in shadow
-VISHWAMITRA: I do not want your army. Give me Rama.
-SHOT sorrow | pull | dust | {DASHARATHA} staggering back against his golden throne, crown slipping, horror on his face
-NARRATOR: The hall went silent. The old king's knees gave way.
-SHOT sorrow | push | dust | close-up of {DASHARATHA}, weeping, pleading, dark throne hall
-DASHARATHA: He is not yet sixteen. I waited my whole life for him. Do not ask me for my son.
-SHOT serene | push | motes | {RAMA15} and {LAKSHMANA15} standing in the doorway of the throne hall, light behind them, calm
-NARRATOR: And at the door, unseen, stood the boy they were speaking of. He had heard everything.
-SHOT dread | rise | embers | {RAVANA} on his throne in Lanka, looking up suddenly as torches go out around him
-NARRATOR: Far away in Lanka, a lamp went out. Ravana had feared no man. He did not know that one had just turned fifteen.
-SHOT grand | pull | motes | {RAMA15} seen from behind, facing a vast dark forest beneath a huge rising sun, bow on his shoulder
-NARRATOR: Will a father break his promise, or send his son into the dark? The story of Rama has only begun.
+SHOT dread | push | dust | 4 | huge palace gates opening at dusk, {VISHWAMITRA} standing in the gap, low sun behind him | the gates swing open, dust blows, he stands still
+SHOT dread | left | dust | 4 | armoured palace guards lowering their spears and stepping back in fear | the guards step back
+SHOT grand | right | dust | 4 | {DASHARATHA} coming down from a golden throne with open arms toward {VISHWAMITRA} | he walks down the steps, arms open
+DASHARATHA: Ask for anything. It is yours.
+SHOT dread | push | dust | 4 | close-up of {VISHWAMITRA}, burning unreadable eyes | he stares without blinking
+VISHWAMITRA: Anything?
+SHOT dread | push | embers | 5 | a forest altar at night, winged shadows of black smoke diving and crushing a small sacred fire | smoke shadows dive, the fire is crushed out
+SHOT dread | left | embers | 4 | a sage's hand opening to show a pinch of black ash falling to a palace floor | the ash trickles from the fingers
+SHOT grand | pull | dust | 4 | {DASHARATHA} pointing proudly to endless rows of armoured soldiers outside the palace | he sweeps his arm, soldiers raise their spears
+DASHARATHA: Take my whole army!
+SHOT dread | push | dust | 4 | extreme close-up of {VISHWAMITRA} slowly turning his head to look past the king | his eyes move slowly to one side
+SHOT dread | push | motes | 5 | {RAMA15} standing in a bright doorway of the throne hall, bow on his shoulder, seen from across the dark hall | light streams behind him, he looks up
+VISHWAMITRA: Him.
+SHOT sorrow | push | dust | 4 | close-up of {DASHARATHA}, the smile dying on his face | his smile fades into horror
+SHOT sorrow | pull | dust | 4 | a golden crown rolling across a dark marble floor, an old king on his knees out of focus behind it | the crown rolls and falls still
+SHOT sorrow | push | dust | 5 | {DASHARATHA} on his knees gripping the ochre robe of {VISHWAMITRA} | he clutches the robe, shaking his head
+DASHARATHA: He is only a boy.
+SHOT serene | push | motes | 5 | {RAMA15} kneeling to pick up a golden crown from a marble floor, calm eyes | he lifts the crown with both hands
+SHOT serene | push | motes | 5 | {RAMA15} gently placing a golden crown back on the head of {DASHARATHA} | he sets the crown down softly, the old king weeps
+SHOT dread | rise | embers | 4 | {RAVANA} on his throne in a dark hall, looking up as torches go out one by one | the torches go out, he slowly looks up
+SHOT dread | push | embers | 4 | macro shot of a single tiny ant standing on the golden armrest of a dark throne | the ant walks forward and stops
+SHOT grand | pull | motes | 6 | {RAMA15} seen from behind, small, facing a vast dark forest beneath a huge rising sun | the sun rises, his hair moves, trees sway

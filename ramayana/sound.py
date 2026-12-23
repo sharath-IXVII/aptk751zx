@@ -151,12 +151,12 @@ def part(p, fake=False):
     """-> stereo samples, and p['shots'][i] gets start, dur, words=[(word, start, end, who)]"""
     t = 0.0; vo = []
     for i, s in enumerate(p["shots"]):
-        s["start"] = t; s["words"] = []; x = t + (.55 if i == 0 else .28)
+        s["start"] = t; s["words"] = []; x = t + (.9 if s["secs"] >= 4.5 else .6)
         for l in s["lines"]:
             a, words = speak(l["who"], l["text"], fake); vo.append((x, a))
             s["words"] += [(w, x + b, x + e, l["who"]) for w, b, e in words]
-            x = max(x + len(a) / SR - (1.0 if CH["voices"][l["who"]].get("reverb") and not fake else 0), s["words"][-1][2]) + .3
-        s["dur"] = round((x + (.1 if i < len(p["shots"]) - 1 else 1.3) - t) * 24) / 24; t += s["dur"]
+            x = max(x + len(a) / SR - (1.0 if CH["voices"][l["who"]].get("reverb") and not fake else 0), s["words"][-1][2]) + .2
+        s["dur"] = round(max(s["secs"], x - t + .3) * 24) / 24; t += s["dur"]
     n = int(t * SR); voice, music = np.zeros(n), np.zeros(n)
     for x, a in vo: _add(voice, a, x)
     i = 0

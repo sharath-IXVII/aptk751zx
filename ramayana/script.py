@@ -16,16 +16,14 @@ def load(ep: str) -> dict:
         elif l.startswith("HOOK "): out["hook"] = l[5:]
         elif l.startswith("PART "): out["parts"].append({"title": l[5:], "shots": []})
         elif l.startswith("SHOT "):
-            mood, cam, fx, prompt = [x.strip() for x in l[5:].split("|", 3)]
+            mood, cam, fx, secs, prompt, action = [x.strip() for x in l[5:].split("|", 5)]
             names = re.findall(r"\{(\w+)\}", prompt)
             full = re.sub(r"\{(\w+)\}", lambda m: CH["looks"][m[1]], prompt)
             out["parts"][-1]["shots"].append({"mood": mood, "cam": cam, "fx": fx, "prompt": full,
-                                              "names": names, "lines": []})
+                                              "names": names, "lines": [], "secs": float(secs), "action": action, "place": ""})
+        elif l.startswith("PLACE "): out["parts"][-1]["shots"][-1]["place"] = l[6:]
         else:
             who, text = l.split(": ", 1)
             if who not in CH["voices"]: raise ValueError(f"unknown speaker: {l}")
             out["parts"][-1]["shots"][-1]["lines"].append({"who": who, "text": text})
-    for p in out["parts"]:
-        for s in p["shots"]:
-            if not s["lines"]: raise ValueError(f"shot without a line: {s['prompt'][:60]}")
     return out

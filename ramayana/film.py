@@ -152,12 +152,13 @@ def render(job):
     cv2.setNumThreads(1); shot, shape, out, seed, first, last, head, close = job
     s, cap, p = Shot(shot, shape, seed), Captions(shot, shape), _pipe(shape, out); n = round(shot["dur"] * FPS)
     W, H = OUT[shape]; top = (H - PIC[shape][1]) // 2
+    pl = label(shape, shot["place"], 900 if shape == "wide" else 1250, 58 if shape == "wide" else 72) if shot["place"] else None
     hd = label(shape, head, 170, 32, fill=(240, 226, 196)) if head else None; cl = label(shape, close, 1660, 40) if close else None
     for i in range(n):
         c = np.zeros((H, W, 3), np.uint8); f = s.frame(i); t = i / FPS
         if first and shape == "wide": f = (f * min(1, t / .8)).astype(np.uint8)
         if last: f = (f * min(1, (n - 1 - i) / FPS / .6)).astype(np.uint8)
-        c[top:top + f.shape[0]] = f; lay(c, hd, .85); lay(c, cap.at(shot["start"] + t)); lay(c, cl, min(1, max(0, (t - n / FPS + 2.0) / .4)))
+        c[top:top + f.shape[0]] = f; lay(c, hd, .85); lay(c, cap.at(shot["start"] + t)); lay(c, pl, min(1, max(0, (t - .6) / .7), max(0, (shot["dur"] - t - .2) / .5))); lay(c, cl, min(1, max(0, (t - n / FPS + 2.0) / .4)))
         p.stdin.write(c.tobytes())
     p.stdin.close()
     if p.wait(): raise RuntimeError(f"ffmpeg failed on {out}")
