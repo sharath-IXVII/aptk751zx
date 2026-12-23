@@ -7,13 +7,14 @@ on:
       episode: {description: "Episode key", type: string, default: "e01"}
       parts: {description: "Only these parts (empty = all)", type: string, default: ""}
       cast: {description: "Draw missing character portraits instead of scenes", type: boolean, default: false}
+      only: {description: "Only scenes with these characters, e.g. RAMA15,VISHNU (uses 4 machines)", type: string, default: ""}
 permissions: {contents: write}
-env: {EP: "${{ inputs.episode }}", PARTS: "${{ inputs.parts }}", GH_TOKEN: "${{ github.token }}"}
+env: {ONLY: "${{ inputs.only }}", EP: "${{ inputs.episode }}", PARTS: "${{ inputs.parts }}", GH_TOKEN: "${{ github.token }}"}
 jobs:
   draw:
     runs-on: ubuntu-latest
     timeout-minutes: 340
-    strategy: {fail-fast: false, matrix: {n: "${{ fromJSON(inputs.cast && '[0,1,2,3]' || '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]') }}"}}
+    strategy: {fail-fast: false, matrix: {n: "${{ fromJSON((inputs.cast || inputs.only) && '[0,1,2,3]' || '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]') }}"}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,7 +23,7 @@ jobs:
           pip install -q pillow; mkdir -p build/pictures
           git fetch -q --depth 1 origin "ramayana-art-$EP" && git archive FETCH_HEAD | tar -x -C build/pictures || echo "no pictures yet"
           bash ramayana/setup_models.sh pictures; touch /tmp/start
-      - run: ${{ inputs.cast && format('python ramayana/draw.py cast {0}/4', matrix.n) || format('python ramayana/draw.py shots "$EP" {0}/16 "$PARTS"', matrix.n) }}
+      - run: ${{ inputs.cast && format('python ramayana/draw.py cast {0}/4', matrix.n) || format('python ramayana/draw.py shots "$EP" {0}/{1} "$PARTS"', matrix.n, inputs.only && 4 || 16) }}
       - if: always()
         run: mkdir -p new && find build/pictures -name '*.jpg' -newer /tmp/start -exec cp {} new/ \;
       - uses: actions/upload-artifact@v4

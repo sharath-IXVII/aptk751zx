@@ -48,6 +48,8 @@ if __name__ == "__main__":
         name = lambda w: Path(f"build/pictures/{w[0]}_{w[1]:02d}_{w[2]}.png")
         ready = lambda s: all((HERE / f"cast/{n}.jpg").exists() for n in s["names"])
         todo = [w for w in shots(load(sys.argv[2]), parts) if not name(w).with_suffix(".jpg").exists() and ready(w[3])]
+        only = set(filter(None, os.getenv("ONLY", "").split(",")))   # e.g. RAMA15,VISHNU: just the scenes with them
+        if only: todo = [w for w in todo if only & set(w[3]["names"])]
         print(len(todo), "pictures to draw in total", flush=True)
         for w in share(todo, sys.argv[3]):
             pi, si, sh, s = w; refs = [HERE / f"cast/{n}.jpg" for n in dict.fromkeys(s["names"])][:2]
