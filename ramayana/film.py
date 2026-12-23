@@ -127,6 +127,32 @@ class Captions:
         return _split(im)
 
 
+class Clip:
+    """A moving clip from move.py, scaled up, graded, with sparks and grain laid over it."""
+    def __init__(self, shot, shape, seed):
+        self.s = shot; w, h = self.w, self.h = PIC[shape]; r = np.random.default_rng(seed); v = cv2.VideoCapture(shot["clip_" + shape]); self.f = []
+        while True:
+            ok, f = v.read()
+            if not ok: break
+            self.f.append(f)
+        if len(self.f) < 24: raise RuntimeError("clip too short: " + shot["clip_" + shape])
+        self.dur = shot["dur"]; self.step = min(1.0, (len(self.f) - 1) / max(1, round(self.dur * FPS) - 1))   # a longer shot plays slightly slower
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); self.vig = (1 - .6 * np.clip((yy / h - .5) ** 2 + (xx / w - .5) ** 2 - .1, 0, 1))[..., None]
+        self.grain = [r.normal(0, 2.0, (h, w, 1)).astype(np.float32) for _ in range(5)]
+        self.p = r.random(({"embers": 60, "petals": 35, "motes": 40, "dust": 25, "birds": 15}[shot["fx"]], 5))
+
+    _sparks = Shot._sparks
+
+    def frame(self, i):
+        x = i * self.step; a = min(len(self.f) - 1, int(x)); b = min(len(self.f) - 1, a + 1); k = x - a
+        f = self.f[a] if k < .02 else cv2.addWeighted(self.f[a], 1 - k, self.f[b], k, 0)
+        ih, iw = f.shape[:2]; z = max(self.w / iw, self.h / ih); f = cv2.resize(f, (int(np.ceil(iw * z)), int(np.ceil(ih * z))), interpolation=cv2.INTER_LANCZOS4)
+        y, x0 = int((f.shape[0] - self.h) * .4), (f.shape[1] - self.w) // 2; f = f[y:y + self.h, x0:x0 + self.w]
+        f = cv2.addWeighted(f, 1.45, cv2.GaussianBlur(f, (0, 0), 2.2), -.45, 0).astype(np.float32)
+        self._sparks(f, i / FPS); f = f * self.vig + self.grain[i % 5]; q = np.clip(f / 255, 0, 1); q += .08 * (q - .5) * (1 - np.abs(2 * q - 1))
+        return np.clip(q * 255, 0, 255).astype(np.uint8)
+
+
 def _split(im):
     box = im.getbbox(); a = np.asarray(im.crop(box)).astype(np.float32); return box, a[..., 2::-1], a[..., 3:] / 255
 
@@ -150,7 +176,7 @@ def _pipe(shape, out):
 def render(job):
     """job = shot, shape, output, seed, first?, last?, header text, closing text"""
     cv2.setNumThreads(1); shot, shape, out, seed, first, last, head, close = job
-    s, cap, p = Shot(shot, shape, seed), Captions(shot, shape), _pipe(shape, out); n = round(shot["dur"] * FPS)
+    s, cap, p = (Clip if shot.get("clip_" + shape) else Shot)(shot, shape, seed), Captions(shot, shape), _pipe(shape, out); n = round(shot["dur"] * FPS)
     W, H = OUT[shape]; top = (H - PIC[shape][1]) // 2
     pl = label(shape, shot["place"], 900 if shape == "wide" else 1250, 58 if shape == "wide" else 72) if shot["place"] else None
     hd = label(shape, head, 170, 32, fill=(240, 226, 196)) if head else None; cl = label(shape, close, 1660, 40) if close else None

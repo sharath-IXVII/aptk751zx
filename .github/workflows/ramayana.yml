@@ -7,23 +7,60 @@ on:
       upload: {description: "Upload to YouTube as PRIVATE for review (whole episode only)", type: boolean, default: false}
 concurrency: {group: ramayana, cancel-in-progress: false}
 permissions: {contents: write}
+env: {EP: "${{ inputs.episode }}", PARTS: "${{ inputs.parts }}", GH_TOKEN: "${{ github.token }}"}
 jobs:
-  build:
+  sound:
     runs-on: ubuntu-latest
-    timeout-minutes: 200
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11", cache: pip, cache-dependency-path: ramayana/requirements.txt}
-      - uses: actions/cache/restore@v4
-        with: {path: build/pictures, key: "pictures-${{ inputs.episode }}-${{ github.run_id }}", restore-keys: "pictures-${{ inputs.episode }}-"}
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg && pip install -q -r ramayana/requirements.txt
-      - name: Build
-        env: {NVIDIA_API_KEY: "${{ secrets.NVIDIA_API_KEY }}"}
-        run: python ramayana/make.py "${{ inputs.episode }}" --parts "${{ inputs.parts }}"
-      - uses: actions/cache/save@v4
+      - run: python ramayana/make.py "$EP" --parts "$PARTS" --sound-only
+      - uses: actions/upload-artifact@v4
+        with: {name: sound, path: "build/timeline.json\nbuild/part*.wav", retention-days: 5}
+  shots:
+    needs: sound
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy: {fail-fast: false, max-parallel: 20, matrix: {n: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - uses: actions/download-artifact@v4
+        with: {name: sound, path: build}
+      - name: Draw
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          bash ramayana/setup_models.sh pictures && python ramayana/draw.py shots "$EP" ${{ matrix.n }}/20 "$PARTS"; rm -rf /tmp/m
+      - name: Move
+        run: |
+          pip install -q torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q diffusers==0.35.2 transformers==4.57.1 accelerate sentencepiece protobuf imageio imageio-ffmpeg safetensors
+          python ramayana/move.py "$EP" ${{ matrix.n }}/20 "$PARTS"
+      - uses: actions/upload-artifact@v4
         if: always()
-        with: {path: build/pictures, key: "pictures-${{ inputs.episode }}-${{ github.run_id }}"}
+        with: {name: "shots-${{ matrix.n }}", path: "build/pictures\nbuild/clips", retention-days: 5}
+  film:
+    needs: shots
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11", cache: pip, cache-dependency-path: ramayana/requirements.txt}
+      - uses: actions/download-artifact@v4
+        with: {path: build, merge-multiple: true}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg && pip install -q -r ramayana/requirements.txt
+      - run: python ramayana/make.py "$EP" --parts "$PARTS"
+      - name: Preview branch
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p /tmp/p; cp build/*.jpg /tmp/p/; for f in build/film.mp4 build/short?.mp4; do ffmpeg -y -loglevel error -i $f -vf "scale='if(gt(iw,ih),960,540)':-2" -c:v libx264 -crf 27 -c:a aac /tmp/p/$(basename $f); done
+          cd /tmp/p && git init -q && git checkout -q -b ramayana-preview && git config user.name bot && git config user.email bot@users.noreply.github.com && git add -A && git commit -qm "Preview"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}" ramayana-preview
       - name: Upload private
         if: inputs.upload && inputs.parts == ''
         env:
@@ -31,13 +68,12 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           YT_CATEGORY: "24"
-        run: python ramayana/upload.py "${{ inputs.episode }}"
+        run: python ramayana/upload.py "$EP"
       - name: Save the list of uploads
         if: always() && inputs.upload
         run: |
-          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add state; git diff --cached --quiet && exit 0; git commit -qm "Ramayana ${{ inputs.episode }}: private uploads [skip ci]"
+          git add state; git diff --cached --quiet && exit 0; git commit -qm "Ramayana $EP: private uploads [skip ci]"
           for i in 1 2 3 4; do git pull --rebase -q origin main && git push -q && exit 0; sleep $((i*5)); done; exit 1
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: "${{ inputs.episode }}", path: "build/film.mp4\nbuild/short?.mp4\nbuild/*.jpg\nbuild/timeline.json", retention-days: 5}
+        with: {name: film, path: "build/film.mp4\nbuild/short?.mp4\nbuild/*.jpg", retention-days: 5}

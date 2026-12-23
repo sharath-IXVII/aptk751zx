@@ -18,23 +18,30 @@ def seconds(f): return float(subprocess.check_output(["ffprobe", "-v", "error", 
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("ep"); a.add_argument("--fake", action="store_true"); a.add_argument("--parts", default="")
-    a.add_argument("--shapes", default="wide,tall"); a.add_argument("--shots", type=int, default=0); a = a.parse_args()
+    a.add_argument("--shapes", default="wide,tall"); a.add_argument("--shots", type=int, default=0); a.add_argument("--sound-only", action="store_true"); a = a.parse_args()
     B = Path("build"); B.mkdir(exist_ok=True); ep = load(a.ep); shapes = a.shapes.split(","); t0 = time.time()
     keep = [int(x) - 1 for x in a.parts.split(",")] if a.parts else range(len(ep["parts"]))
     ep["parts"] = [dict(ep["parts"][i], n=i + 1) for i in keep]
     if a.shots:
         for p in ep["parts"]: p["shots"] = p["shots"][:a.shots]
-    pictures.make(ep, B / "pictures", shapes, a.fake); print("pictures done", round(time.time() - t0), flush=True)
+    if a.fake: pictures.make(ep, B / "pictures", shapes)
     jobs = []
     for p in ep["parts"]:
         wav, sec = sound.part(p, a.fake); sf.write(B / f"part{p['n']}.wav", wav, sound.SR); print(f"part {p['n']}: {sec:.1f} s", flush=True)
         if sec > 88: raise SystemExit(f"Part {p['n']} is {sec:.0f} s; a Reel must stay under 88 s. Trim the script.")
         for sh in shapes:
             for i, s in enumerate(p["shots"]):
+                name = f"{p['n']}_{i:02d}_{sh}"
+                if not a.fake:
+                    s[sh] = str(B / f"pictures/{name}.png")
+                    if not a.sound_only: s["clip_" + sh] = str(B / f"clips/{name}.mp4")
                 last = i == len(p["shots"]) - 1; tall = sh == "tall"
                 jobs.append((s, sh, B / f"{sh}_{p['n']}_{i:02d}.mp4", p["n"] * 100 + i, i == 0, last,
                              f"RAMAYANA  ·  EPISODE {ep['number']}  ·  PART {p['n']}" if tall else "", ("Follow for the next part" if p["n"] < 5 else "Next episode soon") if last and tall else ""))
     (B / "timeline.json").write_text(json.dumps(ep, indent=1, ensure_ascii=False))
+    if a.sound_only: sys.exit(0)
+    missing = [x for j in jobs for x in [j[0].get("clip_" + j[1])] if x and not Path(x).exists()]
+    if missing: raise SystemExit(f"missing clips: {missing}")
     with mp.get_context("spawn").Pool(os.cpu_count()) as pool:
         for i, _ in enumerate(pool.imap_unordered(film.render, jobs)): print("shot", i + 1, "/", len(jobs), round(time.time() - t0), flush=True)
     for sh in shapes:
