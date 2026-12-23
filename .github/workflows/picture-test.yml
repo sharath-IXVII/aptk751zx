@@ -2,18 +2,22 @@ name: Picture model test
 on: {push: {branches: [test/picture-models]}}
 permissions: {contents: write}
 jobs:
-  motion:
+  cast:
     runs-on: ubuntu-latest
-    timeout-minutes: 80
+    timeout-minutes: 60
+    strategy: {fail-fast: false, matrix: {n: [0, 1, 2, 3, 4, 5]}}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.11"}
-      - run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc; df -h / | tail -1; free -g | head -2; lscpu | grep 'Model name'
-          pip install -q torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu; pip install -q diffusers==0.35.2 transformers==4.57.1 accelerate sentencepiece protobuf imageio imageio-ffmpeg safetensors
-          python motion_test.py
+      - run: bash ramayana/setup_models.sh pictures
+        env: {GH_TOKEN: "${{ github.token }}"}
+      - run: python3 ramayana/draw.py cast ${{ matrix.n }}/6
       - if: always()
         run: |
+          python3 -c "
+          import sys;sys.path.insert(0,'ramayana')
+          import draw;from pathlib import Path
+          e=draw.load('e01');w=[(1,1),(1,10),(2,2),(3,8),(4,4),(5,15)][${{ matrix.n }}];s=e['parts'][w[0]-1]['shots'][w[1]]
+          draw.draw(s['prompt']+'. '+draw.CH['style'],1024,576,Path('build/cast/scene_%d_%02d.png'%w),7)"
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -q --orphan preview-motion; git rm -rfq --cached .; git add -f out; git commit -qm "Preview motion"; git push -qf origin preview-motion
+          sudo apt-get install -y -qq ffmpeg >/dev/null; for f in build/cast/*.png; do ffmpeg -y -loglevel error -i $f -q:v 2 ${f%.png}.jpg; done
+          git checkout -q --orphan preview-cast-${{ matrix.n }}; git rm -rfq --cached .; git add -f build/cast/*.jpg; git commit -qm "Preview cast"; git push -qf origin preview-cast-${{ matrix.n }}

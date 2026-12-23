@@ -1,0 +1,36 @@
+"""Turn each still into a moving clip with an open video model on the CPU (LTX-Video, distilled).
+python ramayana/move.py e01 0/20 [parts]   reads build/pictures and build/timeline.json, writes build/clips"""
+import gc, json, sys, time
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent))
+import torch
+from diffusers import AutoencoderKLLTXVideo, FlowMatchEulerDiscreteScheduler, LTXImageToVideoPipeline, LTXVideoTransformer3DModel
+from diffusers.utils import export_to_video
+from PIL import Image
+from transformers import AutoTokenizer, T5EncoderModel
+from draw import share, shots
+from script import load
+
+R = "Lightricks/LTX-Video"; F = f"https://huggingface.co/{R}/blob/main/ltxv-2b-0.9.8-distilled.safetensors"
+SIZE = {"wide": (832, 480), "tall": (480, 832)}
+CAM = {"push": "slow camera push-in", "pull": "slow camera pull-back", "left": "slow camera pan left", "right": "slow camera pan right", "rise": "camera slowly rising"}
+parts = [int(x) for x in sys.argv[3].split(",")] if len(sys.argv) > 3 and sys.argv[3] else []
+work = [w for w in share(shots(load(sys.argv[1]), parts), sys.argv[2]) if not Path(f"build/clips/{w[0]}_{w[1]:02d}_{w[2]}.mp4").exists()]
+durs = {(p["n"], i): s["dur"] for p in json.loads(Path("build/timeline.json").read_text())["parts"] for i, s in enumerate(p["shots"])}
+Path("build/clips").mkdir(parents=True, exist_ok=True); t = time.time()
+tok = AutoTokenizer.from_pretrained(R, subfolder="tokenizer")
+te = T5EncoderModel.from_pretrained("city96/t5-v1_1-xxl-encoder-bf16", torch_dtype=torch.bfloat16, low_cpu_mem_usage=True); emb = []
+for pi, si, sh, s in work:
+    text = f"Cinematic film shot, {CAM[s['cam']]}. {s['prompt']}. {s['action']}. Natural realistic movement, dramatic light, film grain."
+    x = tok(text, padding="max_length", max_length=192, truncation=True, return_tensors="pt")
+    with torch.no_grad(): emb.append((te(x.input_ids, attention_mask=x.attention_mask)[0].float(), x.attention_mask))
+del te; gc.collect(); print("MOVE prompts", round(time.time() - t), "s", flush=True)
+tr = LTXVideoTransformer3DModel.from_single_file(F, torch_dtype=torch.float32); vae = AutoencoderKLLTXVideo.from_single_file(F, torch_dtype=torch.float32); vae.enable_tiling()
+pipe = LTXImageToVideoPipeline(scheduler=FlowMatchEulerDiscreteScheduler.from_pretrained(R, subfolder="scheduler"), vae=vae, text_encoder=None, tokenizer=tok, transformer=tr)
+for (pi, si, sh, s), (e, m) in zip(work, emb):
+    t = time.time(); w, h = SIZE[sh]; name = f"{pi}_{si:02d}_{sh}"; im = Image.open(f"build/pictures/{name}.png").convert("RGB")
+    k = max(w / im.width, h / im.height); im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS); x, y = (im.width - w) // 2, (im.height - h) // 2; im = im.crop((x, y, x + w, y + h))
+    n = min(121, int(-(-durs[pi, si] * 24 // 8)) * 8 + 1)
+    v = pipe(image=im, prompt_embeds=e, prompt_attention_mask=m, width=w, height=h, num_frames=n, frame_rate=24, timesteps=[1000, 993, 987, 981, 975, 909, 725, 0.03],
+             guidance_scale=1.0, decode_timestep=.05, decode_noise_scale=.025, generator=torch.Generator().manual_seed(1000 * pi + si)).frames[0]
+    export_to_video(v, f"build/clips/{name}.mp4", fps=24, quality=9); print("MOVED", name, n, "frames", round(time.time() - t), "s", flush=True)

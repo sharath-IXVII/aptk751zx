@@ -1,0 +1,46 @@
+"""Draw stills with an open picture model on the CPU (stable-diffusion.cpp, FLUX.2 klein).
+python ramayana/draw.py cast                    -> build/cast/<NAME>.jpg, one portrait per character
+python ramayana/draw.py shots e01 0/20 [parts]  -> build/pictures/<part>_<shot>_<shape>.png for this share of the work
+A character's approved portrait (ramayana/cast/NAME.jpg) is given to the model as a reference, so
+the same face returns in every scene."""
+import os, subprocess, sys, time
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent))
+from script import CH, HERE, load
+
+SD = os.getenv("SD", "/tmp/sd/sd-cli"); M = Path(os.getenv("MODELS", "/tmp/m"))
+SIZE = {"wide": (1024, 576), "tall": (576, 1024)}
+
+
+def draw(prompt, w, h, out, seed, refs=()):
+    t = time.time(); out.parent.mkdir(parents=True, exist_ok=True)
+    cmd = [SD, "--diffusion-model", M / "model.gguf", "--vae", M / "vae.safetensors", "--llm", M / "llm.gguf", "-p", prompt, "--cfg-scale", "1.0",
+           "--steps", "4", "-W", w, "-H", h, "--seed", seed, "--diffusion-fa", "--vae-tiling", "-t", os.cpu_count(), "-o", out]
+    for r in refs: cmd += ["-r", r]
+    p = subprocess.run([str(c) for c in cmd], capture_output=True, text=True)
+    if p.returncode or not out.exists(): raise RuntimeError((p.stdout + p.stderr)[-1500:])
+    print("DREW", out.name, round(time.time() - t), "s", flush=True)
+
+
+def shots(ep, parts=()):
+    """Every (part number, shot number, shape, shot), in a fixed order."""
+    return [(pi, si, sh, s) for pi, p in enumerate(ep["parts"], 1) if not parts or pi in parts
+            for si, s in enumerate(p["shots"]) for sh in ("wide", "tall")]
+
+
+def share(items, spec):
+    i, n = map(int, spec.split("/")); return items[i::n]
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "cast":
+        todo = share(list(CH["looks"].items()), sys.argv[2] if len(sys.argv) > 2 else "0/1")
+        for i, (name, look) in enumerate(todo):
+            draw(f"{look}, waist-up portrait facing the camera, calm expression, plain dark background. {CH['style']}", 768, 768, Path(f"build/cast/{name}.png"), 21)
+    else:
+        parts = [int(x) for x in sys.argv[4].split(",")] if len(sys.argv) > 4 and sys.argv[4] else []
+        for pi, si, sh, s in share(shots(load(sys.argv[2]), parts), sys.argv[3]):
+            out = Path(f"build/pictures/{pi}_{si:02d}_{sh}.png")
+            if out.exists(): continue
+            refs = [f for n in dict.fromkeys(s["names"]) if (f := HERE / f"cast/{n}.jpg").exists()][:2]
+            draw(f"{s['prompt']}. {CH['style']}", *SIZE[sh], out, 1000 * pi + 10 * si + 7, refs)
