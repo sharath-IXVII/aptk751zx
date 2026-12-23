@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import soundfile as sf
 import film, pictures, sound
-from script import load
+from script import CH, load
 
 def ff(*a): subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *map(str, a)], check=True)
 
@@ -25,6 +25,13 @@ if __name__ == "__main__":
     if a.shots:
         for p in ep["parts"]: p["shots"] = p["shots"][:a.shots]
     if a.fake: pictures.make(ep, B / "pictures", shapes)
+    for sh in shapes:   # Shorts are watched alone, so they introduce people again in every part; the film does it once
+        met = set()
+        for p in ep["parts"]:
+            if sh == "tall": met = set()
+            for s in p["shots"]:
+                new = [n for n in dict.fromkeys(s["names"]) if n in CH["titles"] and CH["titles"][n][0] not in met][:2]
+                if not s["place"]: s["intro_" + sh] = [CH["titles"][n] for n in new]; met |= {CH["titles"][n][0] for n in new}
     jobs = []
     for p in ep["parts"]:
         wav, sec = sound.part(p, a.fake); sf.write(B / f"part{p['n']}.wav", wav, sound.SR); print(f"part {p['n']}: {sec:.1f} s", flush=True)

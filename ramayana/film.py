@@ -167,6 +167,17 @@ def label(shape, s, y, size, name="cinzel", fill=GOLD):
     im = Image.new("RGBA", OUT[shape]); _text(im, (OUT[shape][0] / 2, y), s, F(name, size), fill, 2, "mm"); return _split(im)
 
 
+def names(shape, who):
+    """Name and title of each character the first time we meet them: one on the left, a second on the right."""
+    if not who: return None
+    W, H = OUT[shape]; im = Image.new("RGBA", (W, H)); tall = shape == "tall"
+    for k, (name, role) in enumerate(who[:2]):
+        if tall: x, y, an = W / 2, 1180 - 150 * (len(who[:2]) - 1 - k), "ms"
+        else: x, y, an = ((130, 800, "ls"), (W - 130, 800, "rs"))[k]
+        _text(im, (x, y), name, F("cinzel", 62 if tall else 54), GOLD, 3, an); _text(im, (x, y + 54), role, F("eb-garamond", 42 if tall else 38), (245, 240, 228), 2, an)
+    return _split(im)
+
+
 def _pipe(shape, out):
     w, h = OUT[shape]
     return subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{w}x{h}", "-r", str(FPS), "-i", "-",
@@ -179,12 +190,13 @@ def render(job):
     s, cap, p = (Clip if shot.get("clip_" + shape) else Shot)(shot, shape, seed), Captions(shot, shape), _pipe(shape, out); n = round(shot["dur"] * FPS)
     W, H = OUT[shape]; top = (H - PIC[shape][1]) // 2
     pl = label(shape, shot["place"], 900 if shape == "wide" else 1250, 58 if shape == "wide" else 72) if shot["place"] else None
+    nm = names(shape, shot.get("intro_" + shape) or [])
     hd = label(shape, head, 170, 32, fill=(240, 226, 196)) if head else None; cl = label(shape, close, 1660, 40) if close else None
     for i in range(n):
         c = np.zeros((H, W, 3), np.uint8); f = s.frame(i); t = i / FPS
         if first and shape == "wide": f = (f * min(1, t / .8)).astype(np.uint8)
         if last: f = (f * min(1, (n - 1 - i) / FPS / .6)).astype(np.uint8)
-        c[top:top + f.shape[0]] = f; lay(c, hd, .85); lay(c, cap.at(shot["start"] + t)); lay(c, pl, min(1, max(0, (t - .6) / .7), max(0, (shot["dur"] - t - .2) / .5))); lay(c, cl, min(1, max(0, (t - n / FPS + 2.0) / .4)))
+        c[top:top + f.shape[0]] = f; lay(c, hd, .85); lay(c, cap.at(shot["start"] + t)); lay(c, nm, min(1, max(0, (t - .5) / .5), max(0, (shot["dur"] - t - .2) / .5))); lay(c, pl, min(1, max(0, (t - .6) / .7), max(0, (shot["dur"] - t - .2) / .5))); lay(c, cl, min(1, max(0, (t - n / FPS + 2.0) / .4)))
         p.stdin.write(c.tobytes())
     p.stdin.close()
     if p.wait(): raise RuntimeError(f"ffmpeg failed on {out}")

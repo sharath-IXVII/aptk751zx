@@ -88,5 +88,63 @@
   "Shatrughna": "ʃətɹˈuɡnə",
   "Vishwamitra": "vˌɪʃwɑmˈɪtɹə",
   "Maharaja": "mˌɑhəɹˈɑʤə"
+ },
+ "titles": {
+  "RAVANA_ASCETIC": [
+   "RAVANA",
+   "Seeker of power"
+  ],
+  "RAVANA": [
+   "RAVANA",
+   "King of Lanka"
+  ],
+  "BRAHMA": [
+   "BRAHMA",
+   "The Creator"
+  ],
+  "VISHNU": [
+   "VISHNU",
+   "The Protector"
+  ],
+  "DASHARATHA": [
+   "DASHARATHA",
+   "King of Ayodhya"
+  ],
+  "KAUSALYA": [
+   "KAUSALYA",
+   "First queen of Ayodhya"
+  ],
+  "KAIKEYI": [
+   "KAIKEYI",
+   "Queen of Ayodhya"
+  ],
+  "SUMITRA": [
+   "SUMITRA",
+   "Queen of Ayodhya"
+  ],
+  "VASISHTHA": [
+   "VASISHTHA",
+   "The royal sage"
+  ],
+  "RISHYASRINGA": [
+   "RISHYASRINGA",
+   "The forest sage"
+  ],
+  "FIREBEING": [
+   "THE FIRE BEING",
+   "Messenger of the gods"
+  ],
+  "RAMA15": [
+   "RAMA",
+   "Prince of Ayodhya"
+  ],
+  "LAKSHMANA15": [
+   "LAKSHMANA",
+   "Prince of Ayodhya"
+  ],
+  "VISHWAMITRA": [
+   "VISHWAMITRA",
+   "The warrior sage"
+  ]
  }
 }
