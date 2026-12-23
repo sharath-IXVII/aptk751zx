@@ -1,6 +1,6 @@
 name: Picture model test
 on: {push: {branches: [test/picture-models]}}
-permissions: {contents: read}
+permissions: {contents: write}
 jobs:
   hosted:
     runs-on: ubuntu-latest
@@ -20,7 +20,18 @@ jobs:
                   if r.status_code == 200:
                       j = r.json(); print(n, "ok", list(body), round(time.time() - t, 1), list(j), [list(a) for a in j.get("artifacts", [])]); open(f"out/{n}.jpg", "wb").write(base64.b64decode(j["artifacts"][0]["base64"])); break
                   print(n, r.status_code, r.text[:400])
+          import io
+          from PIL import Image
+          def small(f):
+              b = io.BytesIO(); im = Image.open(f).convert("RGB"); im.thumbnail((768, 768)); im.save(b, "JPEG", quality=90); return "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode()
+          ref = httpx.post(U, headers=H, timeout=120, json={"prompt": CH["looks"]["DASHARATHA"] + ", waist-up portrait, neutral background. " + CH["style"], "width": 1024, "height": 1024, "steps": 4}).json()
+          open("out/ref.jpg", "wb").write(base64.b64decode(ref["artifacts"][0]["base64"])); d = small("out/ref.jpg")
+          pr = "The same man from the reference image, kneeling and receiving a shining golden bowl with trembling hands, warm firelight, tears, night. " + CH["style"]
+          for k, extra in enumerate(({"image": [d]}, {"image": d}, {"images": [d]}, {"input_image": d}, {"bogus": 1})):
+              r = httpx.post(U, headers=H, timeout=120, json={"prompt": pr, "width": 1344, "height": 768, "steps": 4, **extra}); print(k, "ref", list(extra), r.status_code, "" if r.status_code == 200 else r.text[:300])
+              if r.status_code == 200: open(f"out/ref_{k}.jpg", "wb").write(base64.b64decode(r.json()["artifacts"][0]["base64"]))
           P
           python /tmp/t.py
-      - uses: actions/upload-artifact@v4
-        with: {name: hosted, path: out, retention-days: 3}
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan ramayana-preview; git rm -rfq --cached .; git add -f out; git commit -qm "Preview pictures"; git push -qf origin ramayana-preview
