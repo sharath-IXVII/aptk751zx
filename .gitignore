@@ -5,3 +5,6 @@ __pycache__/
 storage_state.json
 .notebooklm/
 !assets/*.mp4
+__pycache__/
+build/
+node_modules/
