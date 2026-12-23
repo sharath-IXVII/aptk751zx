@@ -1,0 +1,95 @@
+# Episode 2. Source: Valmiki Ramayana, Bala Kanda, sargas 20-26. Told in pictures.
+# SHOT mood | camera | effects | seconds | what we see | what moves
+TITLE The Letting Go
+HOOK A father has to open his hand. A forest is waiting to close its own.
+
+PART The Broken Word
+SHOT dread | push | dust | 4 | {VISHWAMITRA} standing motionless in a dark throne hall, his ochre robe torn where someone held it | he stands still, his robe stirs in a cold wind
+SHOT sorrow | push | dust | 4 | {DASHARATHA} sitting on the steps below his golden throne, one arm around {RAMA15} | he pulls the boy closer and shakes his head
+DASHARATHA: No. Not him.
+SHOT dread | push | embers | 5 | close-up of {VISHWAMITRA}, jaw set, fury rising in natural dark eyes | his eyes narrow, his breath grows heavy
+VISHWAMITRA: A king gave me his word.
+SHOT dread | left | dust | 4 | a wooden staff striking a marble floor, cracks spreading outward through the stone, dust jumping, no people | the staff strikes, cracks race across the floor
+SHOT dread | right | dust | 4 | a vast ancient Indian palace hall shaking, oil lamps swinging on chains, dust pouring from the ceiling, frightened courtiers | lamps swing wildly, dust falls, people stumble
+SHOT dread | rise | embers | 4 | black storm clouds spinning above a white and gold ancient Indian city, birds fleeing | clouds spin, birds scatter
+SHOT dread | pull | birds | 4 | a wide river beside an ancient Indian city rising in tall dark waves against stone steps, small boats thrown about | waves crash over the steps, boats toss
+SHOT serene | push | motes | 5 | {VASISHTHA} walking calmly through a shaking dark hall holding one small oil lamp whose flame does not move | he walks slowly, dust falls around him, the flame stays still
+SHOT serene | push | motes | 4 | {VASISHTHA} placing one hand on the staff of {VISHWAMITRA} | he lays his hand on the staff, the dust settles
+SHOT serene | push | motes | 5 | {VASISHTHA} kneeling beside {DASHARATHA} on the steps of a throne | the old sage speaks gently, the king listens
+VASISHTHA: You are not losing a son. You are lending the world a light.
+SHOT sorrow | push | dust | 4 | close-up of {DASHARATHA}, tears on his cheeks, looking down at something he loves | he blinks, a tear falls, he breathes out
+SHOT wonder | push | motes | 4 | close-up of {RAMA15}, calm, trusting, looking up | he looks up and smiles very slightly
+SHOT sorrow | push | dust | 5 | macro shot of an old man's wrinkled hand holding a teenage boy's hand, the old fingers beginning to open, dark background | the old fingers slowly open and let go
+
+PART The Road Out
+SHOT serene | rise | birds | 4 | aerial view of a white and gold ancient Indian city at first sunrise, mist on the river | mist drifts, birds rise, light spreads
+PLACE AYODHYA
+SHOT serene | push | motes | 4 | {KAUSALYA} tying a yellow silk sash at the waist of {RAMA15} by lamplight | she ties the knot slowly, her hands tremble
+SHOT sorrow | push | motes | 4 | close-up of {KAUSALYA}, smiling bravely with wet eyes | her smile trembles, she nods
+SHOT serene | left | dust | 4 | {LAKSHMANA15} standing alone in a palace armoury at dawn, lifting his bow from the wall | he lifts the bow and slings it on his shoulder
+SHOT serene | right | dust | 4 | {LAKSHMANA15} running down a sunlit palace corridor to catch up with {RAMA15} | he runs, robes flying, the other turns
+LAKSHMANA15: Where you go, I go.
+SHOT serene | push | motes | 4 | {RAMA15} and {LAKSHMANA15} side by side touching the feet of an old king at a palace gate | both boys bow down together
+SHOT sorrow | push | petals | 5 | {DASHARATHA} kissing the forehead of {RAMA15}, eyes closed, early light | he kisses the boy's forehead and holds him
+SHOT grand | pull | petals | 4 | crowds on both sides of an ancient Indian city road at sunrise throwing flower petals | petals fall, people wave
+SHOT grand | pull | dust | 5 | {VISHWAMITRA} walking ahead on a long empty road, {RAMA15} a few steps behind him, seen from behind, golden sunrise | they walk away, dust rises at their feet
+SHOT sorrow | pull | dust | 4 | {DASHARATHA} standing alone in enormous open city gates, tiny, looking out at an empty road | he stands still, wind moves his robes
+SHOT sorrow | push | dust | 4 | three pairs of footprints in soft dust leading away along an empty road, low golden light, no people | wind slowly covers the footprints with dust
+SHOT serene | left | birds | 4 | {RAMA15} walking beside a wide shining river, looking back once over his shoulder | he looks back, then turns and walks on
+SHOT serene | right | birds | 4 | {LAKSHMANA15} walking through tall river grass, hand sweeping over the grass tops, sunset | he walks, the grass bends under his hand
+SHOT dread | push | dust | 5 | a wide river at sunset, on the far bank a black line of dead leafless trees under a dark sky | the river flows, dark birds circle over the far bank
+
+PART The Gift at the River
+SHOT serene | pull | birds | 4 | {VISHWAMITRA} standing knee-deep in a wide calm river at dusk, scooping water in both hands | he lifts the water and lets it run through his fingers
+PLACE THE SARAYU
+SHOT serene | push | motes | 5 | {RAMA15} kneeling at the edge of a river, cupping water in his hands, evening light | he lifts the water carefully
+VISHWAMITRA: Drink. You will not tire. You will not fear.
+SHOT wonder | push | motes | 4 | macro shot of river water in two cupped bare hands, the water beginning to glow with golden light | the water glows brighter, light ripples
+SHOT wonder | rise | motes | 5 | {RAMA15} standing by a river at night, rings of soft golden light spreading from him across the dark water | rings of light spread over the water
+SHOT wonder | push | motes | 4 | close-up of {LAKSHMANA15}, amazed, golden light moving over his face | light moves over his face, he smiles
+SHOT serene | rise | motes | 4 | two teenage Indian princes in yellow silk and blue silk asleep on a bed of grass beside a river under a sky full of stars | they breathe slowly, stars turn overhead
+SHOT serene | push | embers | 4 | {VISHWAMITRA} sitting awake by a small campfire at night, watching over someone, his stern face softened | firelight moves on his face, he almost smiles
+SHOT serene | rise | birds | 4 | {VISHWAMITRA} standing over a grassy river bank at sunrise, one hand held out to wake someone | the sun rises behind him, he bends down
+VISHWAMITRA: Wake, tiger among men.
+SHOT serene | left | birds | 4 | {RAMA15} and {LAKSHMANA15} bathing in a shallow river at sunrise, hands folded toward the sun | they lift water to the sun, it falls glittering
+SHOT serene | right | motes | 4 | a quiet forest hermitage of small thatched huts, smoke of cooking fires, deer, old hermits in ochre cotton | smoke rises, deer graze, hermits walk
+SHOT wonder | push | motes | 5 | an old hermit pointing at a black burnt circle of bare ground in the middle of a green flowering forest | he points, ash stirs in the circle
+SHOT dread | push | embers | 5 | {SHIVA} sitting in deep meditation on a tiger skin on a snowy mountain, a handsome young archer with a bow of flowers aiming at him from the trees | the archer draws the flower bow, petals fall
+SHOT grand | push | embers | 5 | close-up of the face of {SHIVA}, eyes blazing, a line of white fire opening in the centre of his forehead | fire bursts out, light fills the frame
+SHOT dread | pull | embers | 4 | flower petals burning in the air above a black circle of ash in a snowy forest, no people | petals burn and fall as ash
+
+PART The Crossing
+SHOT grand | pull | birds | 4 | two enormous rivers meeting, one green and one silver, aerial view, morning mist | the waters fold into each other
+PLACE THE GANGA
+SHOT serene | left | birds | 4 | a small wooden boat on a vast misty river, a boatman, {VISHWAMITRA} seated at the front | the boat glides, mist drifts
+SHOT serene | push | motes | 4 | {RAMA15} sitting in a wooden boat, trailing his fingers in the river, thoughtful | his fingers draw a line in the water
+SHOT dread | push | dust | 4 | dark churning river water between mist, seen from the front of a small wooden boat, a whirl opening | the water churns and roars, the boat rocks
+SHOT dread | right | dust | 4 | {LAKSHMANA15} standing up in a rocking boat, gripping his bow, looking around | he turns quickly, the boat rocks
+SHOT serene | push | motes | 4 | {RAMA15} in a small boat, hands folded toward the river, eyes closed, calm | he bows his head, the mist opens
+SHOT dread | push | dust | 5 | a small wooden boat touching a grey lifeless river bank covered with bones of animals and dead roots | the boat bumps the bank, mist rolls back
+SHOT dread | rise | dust | 5 | an endless dead forest of twisted black leafless trees under a dark sky, crows | crows burst out of the trees, dust blows
+PLACE THE FOREST OF TATAKA
+SHOT dread | left | dust | 4 | {RAMA15} walking first between giant dead black trees, hand on his bow | he walks slowly, looking from side to side
+SHOT dread | right | dust | 4 | an abandoned ancient Indian village swallowed by grey dust, broken doors, a child's wooden toy cart on the ground, no people | dust blows, a broken door swings
+SHOT sorrow | push | dust | 4 | {RAMA15} kneeling in grey dust, holding a small broken wooden toy cart | he turns the toy over, his face hardens
+RAMA15: Who did this?
+SHOT dread | push | dust | 4 | close-up of {VISHWAMITRA}, dust in his beard, looking into the trees | he slowly lifts his eyes
+VISHWAMITRA: She was beautiful once.
+
+PART The Woman She Was
+SHOT wonder | push | petals | 5 | {TATAKA_FAIR} dancing in a green flowering forest, sunlight, petals | she turns, silk and petals swirl
+SHOT serene | push | petals | 4 | {TATAKA_FAIR} laughing with her small son, a boy of six, on her lap under a flowering tree | she laughs and hugs the boy
+SHOT sorrow | left | dust | 4 | {TATAKA_FAIR} kneeling and weeping beside a funeral pyre at dusk, white cloth over her hair | smoke drifts, her shoulders shake
+SHOT dread | push | embers | 4 | {TATAKA_FAIR} running through a dark forest toward a lamplit hut, her face twisted with rage and grief | she runs, branches whip past
+SHOT dread | push | embers | 5 | {AGASTYA} standing at the door of a small hut at night, one palm raised, white light around his hand | he raises his palm, light flares
+SHOT dread | push | embers | 4 | macro shot of a woman's delicate hand with gold rings, the skin turning to cracked black stone, the nails growing into claws | cracks spread over the skin, the nails lengthen
+SHOT dread | rise | embers | 5 | the enormous shadow of a horned giantess rising across the wall of a cliff, lightning | the shadow grows up the cliff, lightning flashes
+SHOT sorrow | pull | dust | 4 | a green forest turning grey and dead in a spreading circle, leaves falling, aerial view | the grey spreads outward, leaves fall like rain
+SHOT dread | push | dust | 4 | close-up of {RAMA15}, troubled, looking at the ground | he looks down, then up
+RAMA15: She is a woman. How can I raise my bow?
+SHOT dread | push | dust | 5 | {VISHWAMITRA} standing before endless dead trees, one arm pointing back to a ruined village | dust blows past him, he points
+VISHWAMITRA: Who will stand between her and them?
+SHOT sorrow | push | dust | 4 | macro shot of a small broken wooden toy cart lying in grey dust | dust slowly covers the toy
+SHOT grand | push | dust | 4 | {RAMA15} gripping his longbow with both hands, eyes closed, taking a breath | he breathes in, his grip tightens
+SHOT grand | rise | embers | 5 | {RAMA15} plucking the string of his longbow in a dead black forest, a ring of dust exploding outward around him | he plucks the string, a ring of dust bursts outward
+SHOT dread | push | embers | 5 | two huge burning yellow eyes opening in the darkness between dead black trees | the eyes open and move closer

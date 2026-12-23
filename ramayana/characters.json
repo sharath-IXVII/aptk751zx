@@ -15,7 +15,11 @@
   "LAKSHMANA15": "Prince Lakshmana aged fifteen, a fair intense Indian teenage prince, long dark hair, gold circlet, blue silk, a bow in hand",
   "VISHWAMITRA": "the sage Vishwamitra, a formidable muscular Indian sage aged sixty, matted black and grey hair, piercing dark brown eyes, tiger skin and ochre robes, wooden staff",
   "RAVANA_ASCETIC": "a powerful muscular Indian ascetic with long matted black hair, thick black beard, fierce eyes, simple dark loincloth, ash on his skin",
-  "DASHARATHA_BARE": "the old Indian king Dasharatha with no crown, bare head of thinning combed-back silver hair, white beard, cream and maroon silk robes, gold necklaces"
+  "DASHARATHA_BARE": "the old Indian king Dasharatha with no crown, bare head of thinning combed-back silver hair, white beard, cream and maroon silk robes, gold necklaces",
+  "SHIVA": "the god Shiva, a serene powerful Indian deity with pale ash-blue skin, long matted hair tied up with a silver crescent moon, a cobra around his neck, rudraksha beads, tiger skin",
+  "AGASTYA": "the sage Agastya, a short sturdy old Indian sage with a long grey beard, hair in a topknot, bark-brown robes, wooden water pot, stern wise eyes",
+  "TATAKA_FAIR": "Tataka when young, a beautiful tall Indian forest spirit woman, long flowing black hair with jasmine flowers, emerald green silk, delicate gold jewellery",
+  "TATAKA": "the giantess Tataka, a towering frightening Indian ogress with cracked stone-grey skin, wild black hair, burning yellow eyes, small curved horns, ragged dark cloth and old tarnished jewellery"
  },
  "voices": {
   "NARRATOR": {
@@ -64,6 +68,10 @@
   "RAMA15": {
    "voice": "am_puck",
    "speed": 0.95
+  },
+  "LAKSHMANA15": {
+   "voice": "am_eric",
+   "speed": 1.0
   }
  },
  "say": {
@@ -88,7 +96,11 @@
   "Lakshmana": "lˈʌkʃmənə",
   "Shatrughna": "ʃətɹˈuɡnə",
   "Vishwamitra": "vˌɪʃwɑmˈɪtɹə",
-  "Maharaja": "mˌɑhəɹˈɑʤə"
+  "Maharaja": "mˌɑhəɹˈɑʤə",
+  "Tataka": "tˈɑtəkɑ",
+  "Agastya": "əɡˈʌstjə",
+  "Shiva": "ʃˈɪvə",
+  "Ganga": "ɡˈʌŋɡɑ"
  },
  "titles": {
   "RAVANA_ASCETIC": [
@@ -150,6 +162,22 @@
   "DASHARATHA_BARE": [
    "DASHARATHA",
    "King of Ayodhya"
+  ],
+  "SHIVA": [
+   "SHIVA",
+   "Lord of meditation"
+  ],
+  "AGASTYA": [
+   "AGASTYA",
+   "The great sage"
+  ],
+  "TATAKA_FAIR": [
+   "TATAKA",
+   "Before the curse"
+  ],
+  "TATAKA": [
+   "TATAKA",
+   "Terror of the forest"
   ]
  }
 }
