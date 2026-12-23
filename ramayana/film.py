@@ -2,7 +2,7 @@
 import subprocess
 from pathlib import Path
 import cv2, numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 FPS = 24
 FONTS = Path(__file__).parent / "fonts"
@@ -174,6 +174,9 @@ def names(shape, who):
     for k, (name, role) in enumerate(who[:2]):
         if tall: x, y, an = W / 2, 1180 - 150 * (len(who[:2]) - 1 - k), "ms"
         else: x, y, an = ((130, 800, "ls"), (W - 130, 800, "rs"))[k]
+        mid = x if tall else x + (190 if an == "ls" else -190)   # soft dark shade so the gold reads on bright clothes
+        sh = Image.new("L", (W, H)); ImageDraw.Draw(sh).ellipse((mid - 330, y - 85, mid + 330, y + 105), fill=190)
+        shade = Image.new("RGBA", (W, H)); shade.putalpha(sh.filter(ImageFilter.GaussianBlur(45))); im.alpha_composite(shade)
         _text(im, (x, y), name, F("cinzel", 62 if tall else 54), GOLD, 3, an); _text(im, (x, y + 54), role, F("eb-garamond", 42 if tall else 38), (245, 240, 228), 2, an)
     return _split(im)
 
