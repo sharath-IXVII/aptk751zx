@@ -1,0 +1,53 @@
+name: Picture model test
+on: {push: {branches: [test/picture-models]}}
+permissions: {contents: read}
+jobs:
+  hosted:
+    runs-on: ubuntu-latest
+    steps:
+      - env: {K: "${{ secrets.NVIDIA_API_KEY }}"}
+        run: |
+          for m in black-forest-labs/flux.2-klein-4b black-forest-labs/flux.2-dev black-forest-labs/flux.1-kontext-dev stabilityai/stable-diffusion-3.5-large stabilityai/stable-diffusion-3-medium qwen/qwen-image tongyi-mai/z-image-turbo; do
+            echo "$m: $(curl -s -m 60 -H "Authorization: Bearer $K" -H 'Content-Type: application/json' -H 'Accept: application/json' https://ai.api.nvidia.com/v1/genai/$m -d '{"prompt":"a lamp","width":1024,"height":1024,"seed":1,"steps":4}' -w ' %{http_code}' | tail -c 220)"; done
+  local:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy: {fail-fast: false, matrix: {model: [zimage, klein]}}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the picture engine
+        run: |
+          git clone -q --depth 1 --recursive https://github.com/leejet/stable-diffusion.cpp /tmp/sd && cd /tmp/sd && git log --oneline -1
+          cmake -B build -DCMAKE_BUILD_TYPE=Release >/dev/null && cmake --build build -j4 --config Release 2>&1 | tail -2; ls build/bin; free -g | head -2; lscpu | grep 'Model name'
+      - name: Models
+        run: |
+          pip install -q huggingface_hub; mkdir -p /tmp/m
+          cat > /tmp/dl.py <<'P'
+          import sys, shutil
+          from huggingface_hub import HfApi, hf_hub_download
+          def get(repo, want, out):
+              fs = HfApi().list_repo_files(repo); f = next((f for w in want for f in fs if w.lower() in f.lower()), None); print(repo, f or fs, flush=True)
+              shutil.copy(hf_hub_download(repo, f), "/tmp/m/" + out)
+          get("unsloth/Qwen3-4B-GGUF" if sys.argv[1] == "klein" else "unsloth/Qwen3-4B-Instruct-2507-GGUF", ["Q4_K_M"], "llm.gguf")
+          if sys.argv[1] == "klein":
+              get("leejet/FLUX.2-klein-4B-GGUF", ["Q4_K", "Q4_0", "Q5", "Q8"], "model.gguf"); get("Comfy-Org/flux2-dev", ["flux2-vae"], "vae.safetensors")
+          else:
+              get("leejet/Z-Image-Turbo-GGUF", ["Q4_K", "Q4_0", "Q5"], "model.gguf"); get("Comfy-Org/z_image_turbo", ["ae.safetensors"], "vae.safetensors")
+          P
+          python /tmp/dl.py ${{ matrix.model }}; ls -la /tmp/m
+      - name: Draw
+        run: |
+          cat > /tmp/p.py <<'P'
+          import sys; sys.path.insert(0, "ramayana")
+          from script import load, CH
+          e = load("e01"); i = [(0, 1), (1, 2)][int(sys.argv[1])]; print(e["parts"][i[0]]["shots"][i[1]]["prompt"] + ". " + CH["style"])
+          P
+          S=$([ ${{ matrix.model }} = klein ] && echo 4 || echo 8); mkdir out; B=$(ls /tmp/sd/build/bin/sd-cli /tmp/sd/build/bin/sd 2>/dev/null | head -1)
+          for k in 0 1; do
+            if [ $k = 0 ]; then W=1344 H=768; else W=768 H=1344; fi; t=$(date +%s)
+            $B --diffusion-model /tmp/m/model.gguf --vae /tmp/m/vae.safetensors --llm /tmp/m/llm.gguf -p "$(python /tmp/p.py $k)" --cfg-scale 1.0 --steps $S -W $W -H $H --seed 7 --diffusion-fa --vae-tiling -t 4 -o out/$k.png > log.txt 2>&1 || true
+            tail -c 1500 log.txt | tail -12; echo "PICTURE $k took $(( $(date +%s) - t )) s"
+          done; ls -la out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "${{ matrix.model }}", path: out, retention-days: 3}
