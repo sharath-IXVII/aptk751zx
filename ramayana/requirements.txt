@@ -1,0 +1,12 @@
+torch==2.15.0
+kokoro>=0.9.4,<0.10
+transformers>=4.45,<5
+numpy
+scipy
+soundfile
+opencv-python-headless
+Pillow
+httpx
+google-api-python-client
+google-auth
+pynacl

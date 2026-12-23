@@ -1,0 +1,189 @@
+"""Turn one still into a moving film shot: depth camera, drifting mist, sparks, light, grain."""
+import subprocess
+from pathlib import Path
+import cv2, numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+FPS = 24
+FONTS = Path(__file__).parent / "fonts"
+F = lambda name, size: ImageFont.truetype(str(next(FONTS.glob(name + "*"))), size)
+OUT = {"wide": (1920, 1080), "tall": (1080, 1920)}
+PIC = {"wide": (1920, 816), "tall": (1080, 1920)}   # wide films are letterboxed to 2.35:1
+GOLD = (236, 190, 104)
+
+
+def _noise(rng, w, h):
+    x = np.zeros((h, w), np.float32)
+    for k in (3, 6, 12): x += cv2.resize(rng.random((k, k * 2)).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC) / k * 3
+    x -= x.min(); return x / x.max()
+
+
+class Shot:
+    def __init__(self, shot, shape, seed):
+        self.s, self.shape = shot, shape; w, h = self.w, self.h = PIC[shape]
+        im = cv2.imread(shot[shape]); d = cv2.imread(str(Path(shot[shape]).with_suffix(".png")), 0).astype(np.float32) / 255
+        ih, iw = im.shape[:2]; k = max(w / iw, h / ih); size = (int(np.ceil(iw * k)), int(np.ceil(ih * k)))
+        im = cv2.resize(im, size, interpolation=cv2.INTER_LANCZOS4); im = cv2.addWeighted(im, 1.35, cv2.GaussianBlur(im, (0, 0), 1.6), -.35, 0)
+        d = cv2.resize(d, size); x0 = (size[0] - w) // 2; y0 = int((size[1] - h) * .35)   # keep heads in frame
+        self.im = im[y0:y0 + h, x0:x0 + w]; d = d[y0:y0 + h, x0:x0 + w]
+        d = cv2.dilate(d, np.ones((9, 9))); self.d = cv2.GaussianBlur(d, (0, 0), 11)
+        self.gx, self.gy = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32))
+        r = self.r = np.random.default_rng(seed); self.fog = np.tile(_noise(r, w, h), (1, 2)); self.fog = np.minimum(self.fog, self.fog[:, ::-1])
+        self.far = (1 - self.d) ** 1.5
+        yy, xx = (self.gy / h - .5), (self.gx / w - .5); self.vig = (1 - .75 * np.clip(xx ** 2 + yy ** 2 - .08, 0, 1))[..., None]
+        g = self.im.astype(np.float32); self.warm = np.clip((g[..., 2] - g[..., 0]) / 120, 0, 1) * np.clip((g.max(2) - 110) / 110, 0, 1)
+        self.warm = cv2.GaussianBlur(self.warm, (0, 0), 7)[..., None]
+        self.grain = [r.normal(0, 1.8, (h, w, 1)).astype(np.float32) for _ in range(5)]
+        n = {"embers": 90, "petals": 45, "motes": 70, "dust": 45, "birds": 25}[shot["fx"]]
+        self.p = r.random((n, 5)); self.dur = shot["dur"]
+
+    def camera(self, u):
+        e = u * u * (3 - 2 * u) * .5 + u * .5   # gentle ease, never fully still
+        a = min(1.0, .55 + self.dur / 14)
+        z, tx, ty = {"push": (.02 + .11 * e, 0, 0), "pull": (.13 - .11 * e, 0, 0), "left": (.07, .5 - e, 0),
+                     "right": (.07, e - .5, 0), "rise": (.05 + .04 * e, 0, .5 - e)}[self.s["cam"]]
+        return z * a + .02 * (1 - a), tx * a, ty * a
+
+    def frame(self, i):
+        w, h, d = self.w, self.h, self.d; t = i / FPS; u = min(1, t / self.dur); z, tx, ty = self.camera(u)
+        sx, sy = .0012 * w * np.sin(t * .9), .0012 * w * np.sin(t * 1.3 + 1)
+        zoom = 1 / (1 + z * (.55 + .75 * d) + .012); q = .042 * w; par = d - .45
+        mx = (self.gx - w / 2) * zoom + w / 2 + (tx * q + sx) * par + tx * .02 * w
+        my = (self.gy - h / 2) * zoom + h / 2 + (ty * q + sy) * par + ty * .02 * w
+        f = cv2.remap(self.im, mx.astype(np.float32), my.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT).astype(np.float32)
+        off = int(t * w * .018) % w; fog = self.fog[:, off:off + w] * self.far * {"dread": .20, "sorrow": .20}.get(self.s["mood"], .15)
+        tint = np.array((120, 130, 150) if self.s["mood"] in ("dread", "sorrow") else (150, 195, 235), np.float32)
+        f += (tint - f * .6) * fog[..., None]
+        fl = 1 + (.10 if self.s["fx"] == "embers" else .035) * (np.sin(t * 9.1) * .5 + np.sin(t * 13.7 + 2) * .3 + np.sin(t * 2.1)) * self.warm
+        f *= fl
+        if "lightning" in self.s["prompt"]:
+            for s0 in (.3, .48, 2.6): f *= 1 + 1.1 * np.exp(-((t - s0) / .05) ** 2) if t < s0 else 1 + 1.1 * np.exp(-(t - s0) * 9)
+        self._sparks(f, t); f *= self.vig; f += self.grain[i % 5]
+        x = np.clip(f / 255, 0, 1); x = x + .10 * (x - .5) * (1 - np.abs(2 * x - 1))
+        return np.clip(x * 255, 0, 255).astype(np.uint8)
+
+    def _sparks(self, f, t):
+        w, h, kind = self.w, self.h, self.s["fx"]
+        for a, b, c, s, ph in self.p:
+            if kind == "embers": x, y = a + .03 * np.sin(t * 1.7 + ph * 9) + .02 * t, 1.05 - (b + t * (.06 + .12 * c)) % 1.1; col, r0 = (40, 130, 255), 1 + 3 * s
+            elif kind == "petals": x, y = a + .05 * np.sin(t + ph * 9), (b + t * (.07 + .07 * c)) % 1.1 - .05; col, r0 = (110, 120, 245) if ph < .6 else (90, 190, 250), 4 + 7 * s
+            else: x, y = a + .012 * np.sin(t * .6 + ph * 9) + .008 * t, b + .015 * np.sin(t * .5 + ph * 7) - .008 * t; col, r0 = (150, 205, 250), 1 + 2.5 * s
+            blur = 1 + 4 * (c > .88); r = r0 * blur * w / 1500 + .6; R = int(r * 2.2) + 1; X, Y = int((x % 1) * w), int((y % 1) * h)
+            if X - R < 0 or Y - R < 0 or X + R >= w or Y + R >= h: continue
+            gy, gx = np.mgrid[-R:R + 1, -R:R + 1]
+            if kind == "petals": an = t * 1.5 + ph * 6; gx, gy = gx * np.cos(an) + gy * np.sin(an), (gy * np.cos(an) - gx * np.sin(an)) * 2.0
+            g = np.exp(-((gx ** 2 + gy ** 2) / r ** 2) ** (2 if kind == "petals" else 1))[..., None]
+            al = (.5 + .5 * np.sin(t * (2 + 3 * c) + ph * 9)) * (.9 if kind == "embers" else .35) / blur ** .7
+            if kind == "petals": al = .85 / blur ** .5; reg = f[Y - R:Y + R + 1, X - R:X + R + 1]; reg += (np.array(col, np.float32) - reg) * g * al
+            else: f[Y - R:Y + R + 1, X - R:X + R + 1] += np.array(col, np.float32) * g * al
+
+
+def groups(words, size):
+    """Split into caption groups at natural pauses."""
+    out, cur = [], []
+    for w in words:
+        if cur and w[3] != cur[-1][3]: out.append(cur); cur = []
+        cur.append(w)
+        if len(cur) >= size or (w[0][-1] in ".?!," and len(cur) >= (2 if size < 6 else 5)) or w[0][-1] in ".?!": out.append(cur); cur = []
+    if cur: out.append(cur)
+    if size > 6:  # never leave one or two words alone on screen
+        for i in range(len(out) - 1, 0, -1):
+            if len(out[i]) < 3 and out[i][0][3] == out[i - 1][0][3] and len(out[i - 1]) + len(out[i]) < 15: out[i - 1] += out.pop(i)
+    return out
+
+
+def _text(img, xy, s, font, fill, sh=3, anchor="ls"):
+    d = ImageDraw.Draw(img)
+    d.text((xy[0], xy[1] + sh), s, font=font, fill=(0, 0, 0, 200), anchor=anchor, stroke_width=sh, stroke_fill=(0, 0, 0, 120)); d.text(xy, s, font=font, fill=fill, anchor=anchor)
+
+
+class Captions:
+    def __init__(self, shot, shape):
+        self.shape, self.g, self.cache = shape, groups(shot["words"], 4 if shape == "tall" else 11), {}
+
+    def at(self, t):
+        for i, g in enumerate(self.g):
+            end = self.g[i + 1][0][1] if i + 1 < len(self.g) else g[-1][2] + .4
+            if g[0][1] - .05 <= t < min(end - .05, g[-1][2] + .5):
+                k = next((j for j in range(len(g) - 1, -1, -1) if t >= g[j][1] - .03), 0) if self.shape == "tall" else 0
+                if (i, k) not in self.cache: self.cache[i, k] = self.draw(g, k)
+                return self.cache[i, k]
+
+    def draw(self, g, k):
+        W, H = OUT[self.shape]; im = Image.new("RGBA", (W, H)); who = g[0][3]
+        if self.shape == "wide":
+            _text(im, (W / 2, 1022), " ".join(w[0] for w in g), F("eb-garamond", 46), (245, 240, 228) if who == "NARRATOR" else GOLD, 2, "mm")
+        else:
+            f = F("eb-garamond", 84); lines, cur = [], []
+            for j, w in enumerate(g):
+                if cur and f.getlength(" ".join(x[1] for x in cur) + " " + w[0]) > 900: lines.append(cur); cur = []
+                cur.append((j, w[0]))
+            lines.append(cur); y = 1395
+            if who != "NARRATOR": _text(im, (W / 2, y - 105), who.rstrip("0123456789"), F("cinzel", 36), GOLD, 2, "mm")
+            for ln in lines:
+                x = (W - f.getlength(" ".join(q[1] for q in ln))) / 2
+                for j, s in ln: _text(im, (x, y), s, f, GOLD if j == k else (255, 252, 244), 4); x += f.getlength(s + " ")
+                y += 98
+        return _split(im)
+
+
+def _split(im):
+    box = im.getbbox(); a = np.asarray(im.crop(box)).astype(np.float32); return box, a[..., 2::-1], a[..., 3:] / 255
+
+
+def lay(frame, layer, k=1.0):
+    if layer is None or k <= 0: return
+    (x0, y0, x1, y1), rgb, al = layer; reg = frame[y0:y1, x0:x1].astype(np.float32)
+    frame[y0:y1, x0:x1] = (reg + (rgb - reg) * al * k).astype(np.uint8)
+
+
+def label(shape, s, y, size, name="cinzel", fill=GOLD):
+    im = Image.new("RGBA", OUT[shape]); _text(im, (OUT[shape][0] / 2, y), s, F(name, size), fill, 2, "mm"); return _split(im)
+
+
+def _pipe(shape, out):
+    w, h = OUT[shape]
+    return subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{w}x{h}", "-r", str(FPS), "-i", "-",
+                             "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-maxrate", "14M", "-bufsize", "28M", "-pix_fmt", "yuv420p", "-threads", "1", str(out)], stdin=subprocess.PIPE)
+
+
+def render(job):
+    """job = shot, shape, output, seed, first?, last?, header text, closing text"""
+    cv2.setNumThreads(1); shot, shape, out, seed, first, last, head, close = job
+    s, cap, p = Shot(shot, shape, seed), Captions(shot, shape), _pipe(shape, out); n = round(shot["dur"] * FPS)
+    W, H = OUT[shape]; top = (H - PIC[shape][1]) // 2
+    hd = label(shape, head, 170, 32, fill=(240, 226, 196)) if head else None; cl = label(shape, close, 1660, 40) if close else None
+    for i in range(n):
+        c = np.zeros((H, W, 3), np.uint8); f = s.frame(i); t = i / FPS
+        if first and shape == "wide": f = (f * min(1, t / .8)).astype(np.uint8)
+        if last: f = (f * min(1, (n - 1 - i) / FPS / .6)).astype(np.uint8)
+        c[top:top + f.shape[0]] = f; lay(c, hd, .85); lay(c, cap.at(shot["start"] + t)); lay(c, cl, min(1, max(0, (t - n / FPS + 2.0) / .4)))
+        p.stdin.write(c.tobytes())
+    p.stdin.close()
+    if p.wait(): raise RuntimeError(f"ffmpeg failed on {out}")
+
+
+def card(out, sec, rows, bg=None):
+    """Gold title card over a dark, slowly moving picture. rows = (text, y, size, font)"""
+    W, H = OUT["wide"]; p = _pipe("wide", out); ls = [label("wide", s, y, z, f, c) for s, y, z, f, c in rows]
+    src = cv2.GaussianBlur(cv2.resize(cv2.imread(bg), (2112, 1188)), (0, 0), 9).astype(np.float32) * .28 if bg else np.zeros((1188, 2112, 3), np.float32)
+    n = round(sec * FPS); r = np.random.default_rng(4); P = r.random((70, 4))
+    for i in range(n):
+        t = i / FPS; k = int(90 * i / n); f = src[k:k + H, k:k + W].copy()
+        for a, b, c, s in P: cv2.circle(f, (int(((a + .02 * np.sin(t + 9 * c)) % 1) * W), int((1 - (b + t * (.04 + .06 * c)) % 1) * H)), int(1 + 2 * s), (60, 150, 235), -1, cv2.LINE_AA)
+        f = np.clip(f, 0, 255).astype(np.uint8)
+        for j, l in enumerate(ls): lay(f, l, min(1, max(0, (t - .3 - .5 * j) / .8)))
+        p.stdin.write((f * min(1, t / .5, (n - 1 - i) / FPS / .6)).clip(0, 255).astype(np.uint8).tobytes())
+    p.stdin.close(); p.wait()
+
+
+def thumbnail(src, title, number, out):
+    W, H = 1280, 720; im = cv2.imread(src); h, w = im.shape[:2]; k = max(W / w, H / h); im = cv2.resize(im, (int(w * k + 1), int(h * k + 1)), interpolation=cv2.INTER_LANCZOS4)[:H, :W]
+    a = im.astype(np.float32); a *= (1 - .8 * np.clip((np.arange(H) / H - .45) / .55, 0, 1))[:, None, None]
+    img = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)[..., ::-1]); words, lines, f = title.split(), [""], F("cinzel", 74)
+    for w_ in words:
+        if f.getlength(lines[-1] + " " + w_) > 1160: lines.append("")
+        lines[-1] = (lines[-1] + " " + w_).strip()
+    y = H - 50 - 84 * (len(lines) - 1); _text(img, (60, y - 92), f"RAMAYANA  ·  EPISODE {number}", F("cinzel", 38), GOLD, 3)
+    for l in lines: _text(img, (60, y), l, f, (255, 250, 238), 4); y += 84
+    img.save(out, quality=93)
