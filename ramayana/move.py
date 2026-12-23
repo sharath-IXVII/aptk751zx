@@ -1,6 +1,6 @@
 """Turn each still into a moving clip with an open video model on the CPU (LTX-Video, distilled).
 python ramayana/move.py e01 0/20 [parts]   reads build/pictures and build/timeline.json, writes build/clips"""
-import gc, json, sys, time
+import gc, json, os, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import torch
@@ -8,16 +8,20 @@ from diffusers import AutoencoderKLLTXVideo, FlowMatchEulerDiscreteScheduler, LT
 from diffusers.utils import export_to_video
 from PIL import Image
 from transformers import AutoTokenizer, T5EncoderModel
-from draw import share, shots
+from draw import picked, share, shots
 from script import load
 
 R = "Lightricks/LTX-Video"; F = f"https://huggingface.co/{R}/blob/main/ltxv-2b-0.9.8-distilled.safetensors"
 SIZE = {"wide": (832, 480), "tall": (480, 832)}
 CAM = {"push": "slow camera push-in", "pull": "slow camera pull-back", "left": "slow camera pan left", "right": "slow camera pan right", "rise": "camera slowly rising"}
 parts = [int(x) for x in sys.argv[3].split(",")] if len(sys.argv) > 3 and sys.argv[3] else []
-work = [w for w in share(shots(load(sys.argv[1]), parts), sys.argv[2]) if not Path(f"build/clips/{w[0]}_{w[1]:02d}_{w[2]}.mp4").exists()]
+ONLY, SKIP = os.getenv("ONLY", ""), os.getenv("SKIP", "")
+todo = [w for w in shots(load(sys.argv[1]), parts) if (not ONLY or picked(w, ONLY)) and not (SKIP and picked(w, SKIP))]
+work = [w for w in share(todo, sys.argv[2]) if not Path(f"build/clips/{w[0]}_{w[1]:02d}_{w[2]}.mp4").exists()]
 durs = {(p["n"], i): s["dur"] for p in json.loads(Path("build/timeline.json").read_text())["parts"] for i, s in enumerate(p["shots"])}
-Path("build/clips").mkdir(parents=True, exist_ok=True); t = time.time()
+Path("build/clips").mkdir(parents=True, exist_ok=True)
+if not work: raise SystemExit(print("nothing to move"))
+t = time.time()
 tok = AutoTokenizer.from_pretrained(R, subfolder="tokenizer")
 te = T5EncoderModel.from_pretrained("city96/t5-v1_1-xxl-encoder-bf16", torch_dtype=torch.bfloat16, low_cpu_mem_usage=True); emb = []
 for pi, si, sh, s in work:

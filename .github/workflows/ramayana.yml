@@ -5,9 +5,11 @@ on:
       episode: {description: "Episode key", type: string, default: "e01"}
       parts: {description: "Only these parts, for a test (e.g. 1). Empty = whole episode", type: string, default: ""}
       upload: {description: "Upload to YouTube as PRIVATE for review (whole episode only)", type: boolean, default: false}
-concurrency: {group: ramayana, cancel-in-progress: false}
-permissions: {contents: write}
-env: {EP: "${{ inputs.episode }}", PARTS: "${{ inputs.parts }}", GH_TOKEN: "${{ github.token }}"}
+      only: {description: "Move only these scenes, e.g. 2_06,1_08_wide", type: string, default: ""}
+      skip: {description: "Leave these scenes out for now (makes clips only, no film)", type: string, default: ""}
+      reuse: {description: "Run ids to take already made clips from, space separated", type: string, default: ""}
+permissions: {contents: write, actions: read}
+env: {ONLY: "${{ inputs.only }}", SKIP: "${{ inputs.skip }}", REUSE: "${{ inputs.reuse }}", EP: "${{ inputs.episode }}", PARTS: "${{ inputs.parts }}", GH_TOKEN: "${{ github.token }}"}
 jobs:
   sound:
     runs-on: ubuntu-latest
@@ -43,8 +45,15 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: "shots-${{ matrix.n }}", path: build/clips, retention-days: 5}
+      - name: Small copies to look at
+        if: always()
+        run: |
+          ls build/clips/*.mp4 || exit 0
+          cp -r build/clips /tmp/c && cd /tmp/c && git init -q && git checkout -q -b x && git config user.name bot && git config user.email bot@users.noreply.github.com && git add -A && git commit -qm "Clips"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}" "x:ramayana-look-${{ matrix.n }}"
   film:
     needs: shots
+    if: ${{ !cancelled() && inputs.skip == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
@@ -53,8 +62,9 @@ jobs:
         with: {python-version: "3.11", cache: pip, cache-dependency-path: ramayana/requirements.txt}
       - uses: actions/download-artifact@v4
         with: {name: sound, path: build}
-      - uses: actions/download-artifact@v4
-        with: {pattern: "shots-*", path: build/clips, merge-multiple: true}
+      - name: Clips
+        run: |
+          mkdir -p build/clips; for id in $REUSE ${{ github.run_id }}; do gh run download $id -R ${{ github.repository }} -p 'shots-*' -D /tmp/dl/$id || true; cp /tmp/dl/$id/*/*.mp4 build/clips/ || true; done; ls build/clips | wc -l
       - run: mkdir -p build/pictures; git fetch -q --depth 1 origin "ramayana-art-$EP"; git archive FETCH_HEAD | tar -x -C build/pictures
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg && pip install -q -r ramayana/requirements.txt
       - run: python ramayana/make.py "$EP" --parts "$PARTS"

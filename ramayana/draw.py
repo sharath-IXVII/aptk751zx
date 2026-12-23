@@ -28,6 +28,11 @@ def shots(ep, parts=()):
             for si, s in enumerate(p["shots"]) for sh in ("wide", "tall")]
 
 
+def picked(w, spec):
+    """spec: comma list like "2_06,1_08_wide" (part_shot, or part_shot_shape)."""
+    k = f"{w[0]}_{w[1]:02d}"; return k in spec.split(",") or f"{k}_{w[2]}" in spec.split(",")
+
+
 def share(items, spec):
     i, n = map(int, spec.split("/")); return items[i::n]
 
@@ -45,12 +50,14 @@ if __name__ == "__main__":
             draw(f"{look}, waist-up portrait facing the camera, calm expression, plain dark background. {CH['style']}", 640, 640, out, 33); jpg(out)
     else:
         parts = [int(x) for x in sys.argv[4].split(",")] if len(sys.argv) > 4 and sys.argv[4] else []
+        redo = os.getenv("REDO", "")   # draw these again with a new seed
         name = lambda w: Path(f"build/pictures/{w[0]}_{w[1]:02d}_{w[2]}.png")
         ready = lambda s: all((HERE / f"cast/{n}.jpg").exists() for n in s["names"])
-        todo = [w for w in shots(load(sys.argv[2]), parts) if not name(w).with_suffix(".jpg").exists() and ready(w[3])]
+        todo = [w for w in shots(load(sys.argv[2]), parts) if (picked(w, redo) if redo else not name(w).with_suffix(".jpg").exists()) and ready(w[3])]
         only = set(filter(None, os.getenv("ONLY", "").split(",")))   # e.g. RAMA15,VISHNU: just the scenes with them
         if only: todo = [w for w in todo if only & set(w[3]["names"])]
         print(len(todo), "pictures to draw in total", flush=True)
         for w in share(todo, sys.argv[3]):
             pi, si, sh, s = w; refs = [HERE / f"cast/{n}.jpg" for n in dict.fromkeys(s["names"])][:2]
-            draw(f"{s['prompt']}. {CH['style']}", *SIZE[sh], name(w), 1000 * pi + 10 * si + 7, refs); jpg(name(w))
+            style = CH["style"] if s["names"] else CH["style"].replace("intricate handcrafted costumes, ", "")   # else every bare hand gets royal sleeves
+            draw(f"{s['prompt']}. {style}", *SIZE[sh], name(w), 1000 * pi + 10 * si + 7 + (int(os.getenv("GITHUB_RUN_NUMBER", 1)) * 100000 if redo else 0), refs); jpg(name(w))

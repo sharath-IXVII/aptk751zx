@@ -13,8 +13,9 @@
   "FIREBEING": "a colossal divine man made of living golden fire, noble handsome human face, glowing golden-brown skin, long flowing hair of flame, dark red silk robe, golden ornaments",
   "RAMA15": "Prince Rama aged fifteen, a calm handsome Indian teenage prince with dusky blue-tinted skin, long dark hair, simple gold circlet, yellow silk, a longbow on his shoulder",
   "LAKSHMANA15": "Prince Lakshmana aged fifteen, a fair intense Indian teenage prince, long dark hair, gold circlet, blue silk, a bow in hand",
-  "VISHWAMITRA": "the sage Vishwamitra, a formidable muscular Indian sage aged sixty, matted black and grey hair, burning eyes, tiger skin and ochre robes, wooden staff",
-  "RAVANA_ASCETIC": "a powerful muscular Indian ascetic with long matted black hair, thick black beard, fierce eyes, simple dark loincloth, ash on his skin"
+  "VISHWAMITRA": "the sage Vishwamitra, a formidable muscular Indian sage aged sixty, matted black and grey hair, piercing dark brown eyes, tiger skin and ochre robes, wooden staff",
+  "RAVANA_ASCETIC": "a powerful muscular Indian ascetic with long matted black hair, thick black beard, fierce eyes, simple dark loincloth, ash on his skin",
+  "DASHARATHA_BARE": "the old Indian king Dasharatha with no crown, bare head of thinning combed-back silver hair, white beard, cream and maroon silk robes, gold necklaces"
  },
  "voices": {
   "NARRATOR": {
@@ -145,6 +146,10 @@
   "VISHWAMITRA": [
    "VISHWAMITRA",
    "The warrior sage"
+  ],
+  "DASHARATHA_BARE": [
+   "DASHARATHA",
+   "King of Ayodhya"
   ]
  }
 }

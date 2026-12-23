@@ -8,8 +8,9 @@ on:
       parts: {description: "Only these parts (empty = all)", type: string, default: ""}
       cast: {description: "Draw missing character portraits instead of scenes", type: boolean, default: false}
       only: {description: "Only scenes with these characters, e.g. RAMA15,VISHNU (uses 4 machines)", type: string, default: ""}
+      redo: {description: "Draw these scenes again, e.g. 2_06,1_08_wide", type: string, default: ""}
 permissions: {contents: write}
-env: {ONLY: "${{ inputs.only }}", EP: "${{ inputs.episode }}", PARTS: "${{ inputs.parts }}", GH_TOKEN: "${{ github.token }}"}
+env: {REDO: "${{ inputs.redo }}", ONLY: "${{ inputs.only }}", EP: "${{ inputs.episode }}", PARTS: "${{ inputs.parts }}", GH_TOKEN: "${{ github.token }}"}
 jobs:
   draw:
     runs-on: ubuntu-latest

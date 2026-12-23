@@ -16,31 +16,31 @@ SHOT wonder | push | motes | 4 | close-up of {BRAHMA}, sorrowful, one hand raise
 BRAHMA: And men?
 SHOT dread | left | embers | 4 | {RAVANA_ASCETIC} laughing on a mountain peak, head thrown back, storm clouds behind | he laughs, throwing his head back
 RAVANA: Men? Men are ants.
-SHOT dread | push | embers | 4 | macro shot of a single tiny ant walking across the huge open palm of a man, firelight | the ant walks across the palm, the fingers slowly close
+SHOT dread | push | embers | 4 | macro shot of one tiny ant on the open palm of one rough bare hand, dark background, firelight | the ant walks across the palm, the fingers slowly close
 SHOT grand | rise | embers | 4 | {RAVANA} standing up in full golden armour as lightning strikes the peak behind him | he rises to full height, cloak billowing, lightning flashes
 SHOT dread | push | embers | 5 | a colossal golden city on a sea cliff at night, black smoke, burning torches, lightning | waves crash, smoke drifts, lightning flashes
 PLACE LANKA
 SHOT dread | left | dust | 4 | {RAVANA} striding through a dark palace hall while hundreds of bowing courtiers press their foreheads to the floor | he strides forward, people bow as he passes
 SHOT dread | pull | embers | 5 | a forest hermitage burning at night, elderly hermits running from horned shadows made of smoke | hermits run, flames spread, smoke shadows swoop
-SHOT sorrow | push | dust | 4 | close-up of an old hermit's hands holding a broken clay lamp, its flame going out, burnt ground | the small flame flickers and dies
+SHOT sorrow | push | dust | 4 | close-up of the bare wrinkled hands of a poor old hermit holding a small cracked clay oil lamp with one tiny dying flame, plain torn ochre cloth, burnt ground | the small flame flickers and dies
 SHOT wonder | rise | motes | 5 | {VISHNU} resting upon the coils of a giant serpent on a cosmic ocean of stars, eyes closed | stars drift, the ocean glows softly
-SHOT grand | push | motes | 5 | extreme close-up of {VISHNU}, his eyes just opened, a tiny lamp flame reflected in them | his eyes slowly open, light grows
+SHOT grand | push | motes | 5 | close-up of the face of {VISHNU}, eyes open, calm dark brown eyes looking at the camera, gentle golden light | his eyes slowly open, light grows
 VISHNU: Then I will be a man.
 
 PART The Empty Cradle
 SHOT serene | push | birds | 5 | aerial view of a vast white and gold ancient Indian city beside a wide river at sunrise | birds fly, river glitters, flags wave
 PLACE AYODHYA
 SHOT serene | left | dust | 4 | a busy ancient Indian market street, flower sellers, an elephant, silk canopies, laughing people | crowd moves, elephant walks, cloth sways
-SHOT serene | right | birds | 4 | a father lifting his small laughing son onto his shoulders in a sunlit ancient Indian street | the father lifts the boy, both laugh
+SHOT serene | right | birds | 4 | one man carrying his small laughing son on his shoulders in a sunlit ancient Indian street | the father lifts the boy, both laugh
 SHOT sorrow | pull | dust | 5 | {DASHARATHA} standing alone high on a palace balcony, looking down at the street | he watches, wind moves his robes, his smile fades
 SHOT sorrow | push | dust | 4 | close-up of {DASHARATHA} on the balcony at dusk, wet eyes | he blinks slowly and looks down
 SHOT sorrow | right | dust | 4 | {DASHARATHA} walking alone down an enormous empty palace corridor, one lamp in his hand, long shadow | he walks slowly, the lamp flame trembles
-SHOT sorrow | push | dust | 5 | an ornate empty golden cradle in a dark room, a beam of moonlight, dust in the air | the empty cradle rocks slightly, dust drifts
-SHOT sorrow | push | dust | 4 | close-up of an old king's ringed hand touching the edge of an empty golden cradle, moonlight | the hand slowly pushes the cradle, it rocks
+SHOT sorrow | push | dust | 5 | an empty antique carved golden baby cradle on curved wooden rockers with high sides, a small white pillow and folded yellow baby blanket inside, in a dark palace nursery, a beam of moonlight, dust in the air | the empty cradle rocks slightly, dust drifts
+SHOT sorrow | push | dust | 4 | an old king's ringed hand resting on the side of an empty antique carved golden baby cradle on curved wooden rockers with high sides, a small white pillow and folded yellow baby blanket inside, moonlight, dark nursery | the hand slowly pushes the cradle, it rocks
 SHOT sorrow | left | dust | 4 | {KAUSALYA} standing in a dark doorway holding a lamp, watching with tears | the lamplight flickers on her face, a tear falls
-SHOT sorrow | push | dust | 5 | {KAUSALYA} resting her head on the shoulder of {DASHARATHA} beside an empty golden cradle, moonlight | she leans on his shoulder, he closes his eyes
+SHOT sorrow | push | dust | 5 | {KAUSALYA} resting her head on the shoulder of {DASHARATHA}, in front of them an empty antique carved golden baby cradle on curved wooden rockers with high sides, a small white pillow and folded yellow baby blanket inside, moonlight | she leans on his shoulder, he closes his eyes
 KAUSALYA: Ask them once more, my lord.
-SHOT wonder | rise | birds | 4 | {DASHARATHA} without crown, barefoot, walking up stone temple steps at dawn | he climbs the steps slowly, mist moves
+SHOT wonder | rise | birds | 4 | {DASHARATHA_BARE}, barefoot, walking up stone temple steps at dawn | he climbs the steps slowly, mist moves
 SHOT serene | push | motes | 5 | {DASHARATHA} kneeling and touching the feet of {VASISHTHA} under a giant banyan tree at dawn | he bows down, the old sage places a hand on his head
 VASISHTHA: Light the fire.
 SHOT wonder | left | motes | 4 | {RISHYASRINGA} walking out of a misty ancient forest, deer walking beside him, sunbeams | he walks forward, deer follow, mist drifts
@@ -57,39 +57,39 @@ SHOT sorrow | left | dust | 4 | {DASHARATHA} lowering his folded hands, shoulder
 SHOT dread | push | dust | 4 | priests' torches on a dark river bank, every flame bending toward the altar, no one touching them | all the flames bend the same way
 SHOT grand | rise | embers | 5 | a gigantic pillar of white and gold fire exploding upward from an altar at night, priests falling back | fire bursts up into the sky, people shield their eyes
 SHOT grand | push | embers | 5 | {FIREBEING} rising out of the sacred fire, towering over tiny kneeling priests | the giant rises from the flames, sparks swirl
-SHOT wonder | push | embers | 4 | close-up of giant glowing hands of fire holding out a golden bowl with a silver lid | the hands slowly lower the bowl, light glows
+SHOT wonder | push | embers | 4 | close-up of two giant glowing golden hands made of living fire, dark red silk sleeves, holding out a golden bowl with a silver lid, flames all around | the hands slowly lower the bowl, light glows
 FIREBEING: For your queens.
 SHOT wonder | push | embers | 5 | {DASHARATHA} on his knees receiving a shining golden bowl with trembling hands, warm light on his tears | he takes the bowl, trembling, light on his face
 SHOT serene | left | dust | 4 | {DASHARATHA} hurrying barefoot down a palace corridor at dawn, clutching a glowing golden bowl to his chest | he hurries forward, robes flying, light swinging on the walls
 SHOT serene | right | motes | 4 | {KAUSALYA} drinking from a small golden cup, soft glow on her face | she drinks slowly, closes her eyes
 SHOT serene | left | motes | 4 | {SUMITRA} holding two small golden cups, one in each hand, surprised, {KAIKEYI} beside her holding one | she looks from one cup to the other and smiles
-SHOT sorrow | push | motes | 5 | an ornate golden cradle in a dark room, a first ray of warm sunlight falling on it | sunlight slowly fills the cradle
+SHOT sorrow | push | motes | 5 | an empty antique carved golden baby cradle on curved wooden rockers with high sides, a small white pillow and folded yellow baby blanket inside, in a palace nursery, a first ray of warm sunrise light falling on it | sunlight slowly fills the cradle
 
 PART Four Cradles
-SHOT wonder | rise | motes | 5 | five brilliant planets in a line above an ancient Indian palace at dusk, river reflecting them | the planets glow brighter, water ripples
+SHOT wonder | rise | motes | 5 | a deep dusk sky full of stars above an ancient Indian palace, five very bright white stars shining in a straight line, river reflecting them | the planets glow brighter, water ripples
 SHOT wonder | left | dust | 4 | {DASHARATHA} pacing outside a closed carved wooden door, lamps along the wall | he paces, stops, stares at the door
 SHOT wonder | push | motes | 4 | golden light shining from under a closed carved wooden door | the light under the door grows stronger
 SHOT wonder | push | motes | 4 | close-up of {DASHARATHA}, listening, breath held, golden light on his face | his eyes widen, his mouth trembles into a smile
-SHOT serene | push | petals | 5 | {KAUSALYA} in bed holding a newborn baby wrapped in yellow silk, soft divine glow | she looks down at the baby and smiles through tears
-SHOT serene | push | petals | 5 | close-up of an old king's ringed finger held by the tiny hand of a newborn baby, yellow silk | the tiny fingers close around the big finger
+SHOT serene | push | petals | 5 | {KAUSALYA} in bed holding a tiny newborn baby with a bare head and closed eyes, wrapped in plain yellow silk, soft divine glow | she looks down at the baby and smiles through tears
+SHOT serene | push | petals | 5 | macro photograph of a tiny newborn baby hand with tiny fingers wrapped around the one large finger of an old man, yellow silk blanket | the tiny fingers close around the big finger
 DASHARATHA: Rama.
-SHOT grand | right | motes | 4 | four golden cradles side by side in a sunlit palace room, three queens in green, crimson and blue saris leaning over them | the queens rock the cradles
+SHOT grand | right | motes | 4 | a row of four golden baby cradles on wooden rockers, a sleeping newborn in each, in a sunlit palace nursery, three women standing behind them, one in a green sari, one in a crimson sari, one in a blue sari | the queens rock the cradles
 SHOT grand | pull | petals | 5 | an ancient Indian city celebrating, flower petals raining from the sky, drums, dancers, elephants | people dance, petals pour down
-SHOT serene | left | birds | 4 | four little Indian princes running along river steps at sunset, splashing | the boys run and splash, laughing
-SHOT serene | right | dust | 4 | two little Indian princes sitting side by side, one in yellow silk pushing his plate of food to the other in blue silk | he pushes the plate over, the other smiles
-SHOT serene | push | dust | 4 | a little Indian prince in yellow silk struggling to draw a small wooden bow, the string slipping | he pulls, the string slips, he tries again
+SHOT serene | left | birds | 4 | four small six-year-old Indian boys in simple bright silk tunics and dhotis running and laughing along river steps at sunset, splashing water | the boys run and splash, laughing
+SHOT serene | right | dust | 4 | two small six-year-old Indian boys sitting side by side on a palace floor, the boy in a yellow silk tunic giving his plate of food to the boy in a blue silk tunic, both smiling | he pushes the plate over, the other smiles
+SHOT serene | push | dust | 4 | a small seven-year-old Indian boy in a yellow silk tunic trying hard to draw a wooden bow as tall as he is, in a palace training yard | he pulls, the string slips, he tries again
 SHOT grand | push | dust | 4 | {RAMA15} in the same training yard, drawing a full longbow, perfectly calm | he draws the bow smoothly and holds
-SHOT grand | right | dust | 4 | an arrow splitting another arrow in the centre of a wooden target, splinters flying | the arrow strikes and splits the first arrow
-SHOT serene | push | motes | 5 | {RAMA15} on one knee in a village street, bow laid on the ground, lifting a clay water pot onto the head of an old poor woman | he lifts the pot gently, she touches his cheek
+SHOT grand | right | dust | 4 | macro shot of a round wooden archery target, one arrow stuck in its centre split down the middle by a second arrow, splinters flying, empty training yard, no people | the arrow strikes and splits the first arrow
+SHOT serene | push | motes | 5 | {RAMA15} on one knee in a village street, bow laid on the ground, giving a clay water pot with both hands to a frail old village woman in a plain cotton sari with white hair | he offers the pot gently, she smiles
 SHOT serene | pull | dust | 4 | {DASHARATHA} on his palace balcony, watching the street below with a full smile | he smiles, wind moves his robes
-SHOT dread | push | dust | 5 | a long dark shadow of a man with a staff falling across the stone floor of a palace gate at dusk | the shadow slowly stretches forward
+SHOT dread | push | dust | 5 | an empty stone courtyard floor inside open palace gates at dusk, the very long dark shadow of an unseen man holding a staff stretching across the stones toward the camera, no person visible | the shadow slowly stretches forward
 
 PART The Promise
 SHOT dread | push | dust | 4 | huge palace gates opening at dusk, {VISHWAMITRA} standing in the gap, low sun behind him | the gates swing open, dust blows, he stands still
 SHOT dread | left | dust | 4 | armoured palace guards lowering their spears and stepping back in fear | the guards step back
 SHOT grand | right | dust | 4 | {DASHARATHA} coming down from a golden throne with open arms toward {VISHWAMITRA} | he walks down the steps, arms open
 DASHARATHA: Ask for anything. It is yours.
-SHOT dread | push | dust | 4 | close-up of {VISHWAMITRA}, burning unreadable eyes | he stares without blinking
+SHOT dread | push | dust | 4 | close-up of {VISHWAMITRA}, stern unreadable face, natural dark eyes | he stares without blinking
 VISHWAMITRA: Anything?
 SHOT dread | push | embers | 5 | a forest altar at night, winged shadows of black smoke diving and crushing a small sacred fire | smoke shadows dive, the fire is crushed out
 SHOT dread | left | embers | 4 | a sage's hand opening to show a pinch of black ash falling to a palace floor | the ash trickles from the fingers
@@ -99,11 +99,11 @@ SHOT dread | push | dust | 4 | extreme close-up of {VISHWAMITRA} slowly turning 
 SHOT dread | push | motes | 5 | {RAMA15} standing in a bright doorway of the throne hall, bow on his shoulder, seen from across the dark hall | light streams behind him, he looks up
 VISHWAMITRA: Him.
 SHOT sorrow | push | dust | 4 | close-up of {DASHARATHA}, the smile dying on his face | his smile fades into horror
-SHOT sorrow | pull | dust | 4 | a golden crown rolling across a dark marble floor, an old king on his knees out of focus behind it | the crown rolls and falls still
-SHOT sorrow | push | dust | 5 | {DASHARATHA} on his knees gripping the ochre robe of {VISHWAMITRA} | he clutches the robe, shaking his head
+SHOT sorrow | pull | dust | 4 | a golden king's crown lying on its side on a dark marble floor, an old bearded king on his knees out of focus behind it | the crown rolls and falls still
+SHOT sorrow | push | dust | 5 | {DASHARATHA_BARE} kneeling on the floor, looking up in tears and gripping the ochre robe of {VISHWAMITRA} who stands over him | he clutches the robe, shaking his head
 DASHARATHA: He is only a boy.
 SHOT serene | push | motes | 5 | {RAMA15} kneeling to pick up a golden crown from a marble floor, calm eyes | he lifts the crown with both hands
-SHOT serene | push | motes | 5 | {RAMA15} gently placing a golden crown back on the head of {DASHARATHA} | he sets the crown down softly, the old king weeps
+SHOT serene | push | motes | 5 | {RAMA15} standing and holding a golden crown with both hands just above the head of {DASHARATHA_BARE} who kneels before him | he sets the crown down softly, the old king weeps
 SHOT dread | rise | embers | 4 | {RAVANA} on his throne in a dark hall, looking up as torches go out one by one | the torches go out, he slowly looks up
 SHOT dread | push | embers | 4 | macro shot of a single tiny ant standing on the golden armrest of a dark throne | the ant walks forward and stops
 SHOT grand | pull | motes | 6 | {RAMA15} seen from behind, small, facing a vast dark forest beneath a huge rising sun | the sun rises, his hair moves, trees sway
