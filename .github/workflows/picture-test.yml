@@ -2,14 +2,6 @@ name: Picture model test
 on: {push: {branches: [test/picture-models]}}
 permissions: {contents: write}
 jobs:
-  hosted:
-    runs-on: ubuntu-latest
-    steps:
-      - env: {K: "${{ secrets.NVIDIA_API_KEY }}"}
-        run: |
-          for b in '{"prompt":"a brass oil lamp on a stone step"}' '{"prompt":"a brass oil lamp on a stone step","steps":4,"width":1024,"height":1024}' '{"prompt":"an old Indian king on a palace balcony at dusk, film still"}'; do
-            curl -s -m 90 -H "Authorization: Bearer $K" -H 'Content-Type: application/json' -H 'Accept: application/json' https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux.2-klein-4b -d "$b" > r.json
-            python3 -c "import json;a=json.load(open('r.json'));a=a.get('artifacts',[a])[0];print('REASON',a.get('finishReason'),len(a.get('base64','')))"; done
   motion:
     runs-on: ubuntu-latest
     timeout-minutes: 80
@@ -19,7 +11,7 @@ jobs:
         with: {python-version: "3.11"}
       - run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc; df -h / | tail -1; free -g | head -2; lscpu | grep 'Model name'
-          pip install -q torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu; pip install -q "diffusers<1" "transformers<5" accelerate sentencepiece protobuf imageio imageio-ffmpeg safetensors
+          pip install -q torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu; pip install -q diffusers==0.35.2 transformers==4.57.1 accelerate sentencepiece protobuf imageio imageio-ffmpeg safetensors
           python motion_test.py
       - if: always()
         run: |
