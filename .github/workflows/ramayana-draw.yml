@@ -1,0 +1,43 @@
+name: Ramayana pictures
+# Draws the stills of an episode and keeps them on the branch ramayana-art-<episode>, so they can
+# be looked at before the slow moving-clip step. Pictures already on that branch are not redrawn.
+on:
+  workflow_dispatch:
+    inputs:
+      episode: {description: "Episode key", type: string, default: "e01"}
+      parts: {description: "Only these parts (empty = all)", type: string, default: ""}
+      cast: {description: "Draw missing character portraits instead of scenes", type: boolean, default: false}
+permissions: {contents: write}
+env: {EP: "${{ inputs.episode }}", PARTS: "${{ inputs.parts }}", GH_TOKEN: "${{ github.token }}"}
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy: {fail-fast: false, matrix: {n: "${{ fromJSON(inputs.cast && '[0,1,2,3]' || '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]') }}"}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: |
+          pip install -q pillow; mkdir -p build/pictures
+          git fetch -q --depth 1 origin "ramayana-art-$EP" && git archive FETCH_HEAD | tar -x -C build/pictures || echo "no pictures yet"
+          bash ramayana/setup_models.sh pictures; touch /tmp/start
+      - run: ${{ inputs.cast && format('python ramayana/draw.py cast {0}/4', matrix.n) || format('python ramayana/draw.py shots "$EP" {0}/16 "$PARTS"', matrix.n) }}
+      - if: always()
+        run: mkdir -p new && find build/pictures -name '*.jpg' -newer /tmp/start -exec cp {} new/ \;
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "pics-${{ matrix.n }}", path: new, retention-days: 5}
+  keep:
+    needs: draw
+    if: always()
+    runs-on: ubuntu-latest
+    concurrency: {group: ramayana-art, cancel-in-progress: false}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: new, merge-multiple: true}
+      - run: |
+          mkdir art && (git fetch -q --depth 1 origin "ramayana-art-$EP" && git archive FETCH_HEAD | tar -x -C art || true); cp new/*.jpg art/
+          cd art && git init -q && git checkout -q -b x && git config user.name bot && git config user.email bot@users.noreply.github.com && git add -A && git commit -qm "Pictures for $EP"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}" "x:ramayana-art-$EP"; ls | wc -l

@@ -33,7 +33,7 @@ if __name__ == "__main__":
             for i, s in enumerate(p["shots"]):
                 name = f"{p['n']}_{i:02d}_{sh}"
                 if not a.fake:
-                    s[sh] = str(B / f"pictures/{name}.png")
+                    s[sh] = str(B / f"pictures/{name}.jpg")
                     if not a.sound_only: s["clip_" + sh] = str(B / f"clips/{name}.mp4")
                 last = i == len(p["shots"]) - 1; tall = sh == "tall"
                 jobs.append((s, sh, B / f"{sh}_{p['n']}_{i:02d}.mp4", p["n"] * 100 + i, i == 0, last,

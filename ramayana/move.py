@@ -28,7 +28,7 @@ del te; gc.collect(); print("MOVE prompts", round(time.time() - t), "s", flush=T
 tr = LTXVideoTransformer3DModel.from_single_file(F, torch_dtype=torch.float32); vae = AutoencoderKLLTXVideo.from_single_file(F, torch_dtype=torch.float32); vae.enable_tiling()
 pipe = LTXConditionPipeline(scheduler=FlowMatchEulerDiscreteScheduler(shift=1.0, use_dynamic_shifting=False), vae=vae, text_encoder=None, tokenizer=tok, transformer=tr)
 for (pi, si, sh, s), (e, m) in zip(work, emb):
-    t = time.time(); w, h = SIZE[sh]; name = f"{pi}_{si:02d}_{sh}"; im = Image.open(f"build/pictures/{name}.png").convert("RGB")
+    t = time.time(); w, h = SIZE[sh]; name = f"{pi}_{si:02d}_{sh}"; im = Image.open(f"build/pictures/{name}.jpg").convert("RGB")
     k = max(w / im.width, h / im.height); im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS); x, y = (im.width - w) // 2, (im.height - h) // 2; im = im.crop((x, y, x + w, y + h))
     n = min(121, int(-(-durs[pi, si] * 24 // 8)) * 8 + 1)
     v = pipe(image=im, prompt_embeds=e, prompt_attention_mask=m, width=w, height=h, num_frames=n, frame_rate=24, timesteps=[1000, 993, 987, 981, 975, 909, 725, 0.03],

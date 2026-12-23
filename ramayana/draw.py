@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from script import CH, HERE, load
 
 SD = os.getenv("SD", "/tmp/sd/sd-cli"); M = Path(os.getenv("MODELS", "/tmp/m"))
-SIZE = {"wide": (1024, 576), "tall": (576, 1024)}
+SIZE = {"wide": (896, 512), "tall": (512, 896)}
 
 
 def draw(prompt, w, h, out, seed, refs=()):
@@ -32,15 +32,23 @@ def share(items, spec):
     i, n = map(int, spec.split("/")); return items[i::n]
 
 
+def jpg(png):
+    from PIL import Image
+    Image.open(png).convert("RGB").save(png.with_suffix(".jpg"), quality=95); png.unlink()
+
+
 if __name__ == "__main__":
-    if sys.argv[1] == "cast":
-        todo = share(list(CH["looks"].items()), sys.argv[2] if len(sys.argv) > 2 else "0/1")
-        for i, (name, look) in enumerate(todo):
-            draw(f"{look}, waist-up portrait facing the camera, calm expression, plain dark background. {CH['style']}", 768, 768, Path(f"build/cast/{name}.png"), 21)
+    if sys.argv[1] == "cast":   # only characters without an approved portrait
+        todo = [(n, l) for n, l in CH["looks"].items() if not (HERE / f"cast/{n}.jpg").exists()]
+        for name, look in share(todo, sys.argv[2]):
+            out = Path(f"build/pictures/cast_{name}.png")
+            draw(f"{look}, waist-up portrait facing the camera, calm expression, plain dark background. {CH['style']}", 640, 640, out, 33); jpg(out)
     else:
         parts = [int(x) for x in sys.argv[4].split(",")] if len(sys.argv) > 4 and sys.argv[4] else []
-        for pi, si, sh, s in share(shots(load(sys.argv[2]), parts), sys.argv[3]):
-            out = Path(f"build/pictures/{pi}_{si:02d}_{sh}.png")
-            if out.exists(): continue
-            refs = [f for n in dict.fromkeys(s["names"]) if (f := HERE / f"cast/{n}.jpg").exists()][:2]
-            draw(f"{s['prompt']}. {CH['style']}", *SIZE[sh], out, 1000 * pi + 10 * si + 7, refs)
+        name = lambda w: Path(f"build/pictures/{w[0]}_{w[1]:02d}_{w[2]}.png")
+        ready = lambda s: all((HERE / f"cast/{n}.jpg").exists() for n in s["names"])
+        todo = [w for w in shots(load(sys.argv[2]), parts) if not name(w).with_suffix(".jpg").exists() and ready(w[3])]
+        print(len(todo), "pictures to draw in total", flush=True)
+        for w in share(todo, sys.argv[3]):
+            pi, si, sh, s = w; refs = [HERE / f"cast/{n}.jpg" for n in dict.fromkeys(s["names"])][:2]
+            draw(f"{s['prompt']}. {CH['style']}", *SIZE[sh], name(w), 1000 * pi + 10 * si + 7, refs); jpg(name(w))
