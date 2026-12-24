@@ -127,6 +127,25 @@ class Captions:
         return _split(im)
 
 
+def _spread(f, n, step):
+    """Where to be in the clip at each film frame, so that movement is shared evenly over the shot instead of freeze, burst, freeze."""
+    g = [cv2.resize(cv2.cvtColor(x, cv2.COLOR_BGR2GRAY), (120, 208), interpolation=cv2.INTER_AREA).astype(np.float32) for x in f]
+    d = np.array([np.abs(b - a).mean() for a, b in zip(g, g[1:])]); d = np.convolve(np.pad(d, 3, "edge"), np.ones(7) / 7, "valid"); last = min(len(f) - 1, step * (n - 1))
+    w = np.clip(d / (d.mean() + 1e-6), .4, 2.2); c = np.concatenate([[0], np.cumsum(w)]); end = np.interp(last, range(len(c)), c)
+    return np.interp(np.linspace(0, end, n), c, range(len(c)))
+
+
+def _flows(a, b):
+    m = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); a, b = cv2.cvtColor(a, cv2.COLOR_BGR2GRAY), cv2.cvtColor(b, cv2.COLOR_BGR2GRAY)
+    return m.calc(a, b, None), m.calc(b, a, None)
+
+
+def _between(a, b, k, ab, ba):
+    """A true in-between drawing: both frames are moved toward each other, then mixed."""
+    h, w = a.shape[:2]; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); go = lambda im, v, q: cv2.remap(im, xx - v[..., 0] * q, yy - v[..., 1] * q, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    return cv2.addWeighted(go(a, ab, k), float(1 - k), go(b, ba, 1 - k), float(k), 0)
+
+
 class Clip:
     """A moving clip from move.py, scaled up, graded, with sparks and grain laid over it."""
     def __init__(self, shot, shape, seed):
@@ -137,6 +156,7 @@ class Clip:
             self.f.append(f)
         if len(self.f) < 24: raise RuntimeError("clip too short: " + shot["clip_" + shape])
         self.dur = shot["dur"]; self.step = min(1.5 if shot.get("clip") else 1.0, (len(self.f) - 1) / max(1, round(self.dur * FPS) - 1))   # a longer shot plays slightly slower
+        self.at = _spread(self.f, max(2, round(self.dur * FPS)), self.step) if shot.get("end") or shot.get("clip") else None; self.flow = {}
         yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); self.vig = (1 - .6 * np.clip((yy / h - .5) ** 2 + (xx / w - .5) ** 2 - .1, 0, 1))[..., None]
         self.grain = [r.normal(0, 2.0, (h, w, 1)).astype(np.float32) for _ in range(5)]
         self.p = r.random(({"embers": 60, "petals": 35, "motes": 40, "dust": 25, "birds": 15}[shot["fx"]], 5))
@@ -144,8 +164,12 @@ class Clip:
     _sparks = Shot._sparks
 
     def frame(self, i):
-        x = i * self.step; a = min(len(self.f) - 1, int(x)); b = min(len(self.f) - 1, a + 1); k = x - a
-        f = self.f[a] if k < .02 else cv2.addWeighted(self.f[a], 1 - k, self.f[b], k, 0)
+        x = i * self.step if self.at is None else self.at[min(i, len(self.at) - 1)]; a = min(len(self.f) - 1, int(x)); b = min(len(self.f) - 1, a + 1); k = x - a
+        if k < .02 or a == b: f = self.f[a]
+        elif self.at is None: f = cv2.addWeighted(self.f[a], 1 - k, self.f[b], k, 0)
+        else:
+            if a not in self.flow: self.flow = {a: _flows(self.f[a], self.f[b])}
+            f = _between(self.f[a], self.f[b], np.float32(k), *self.flow[a])
         ih, iw = f.shape[:2]; z = max(self.w / iw, self.h / ih); f = cv2.resize(f, (int(np.ceil(iw * z)), int(np.ceil(ih * z))), interpolation=cv2.INTER_LANCZOS4)
         y, x0 = int((f.shape[0] - self.h) * .4), (f.shape[1] - self.w) // 2; f = f[y:y + self.h, x0:x0 + self.w]
         if self.s.get("impact") or self.s.get("action_cam"):   # the camera is thrown at the action, shakes, then keeps pushing in
