@@ -148,6 +148,10 @@ class Clip:
         f = self.f[a] if k < .02 else cv2.addWeighted(self.f[a], 1 - k, self.f[b], k, 0)
         ih, iw = f.shape[:2]; z = max(self.w / iw, self.h / ih); f = cv2.resize(f, (int(np.ceil(iw * z)), int(np.ceil(ih * z))), interpolation=cv2.INTER_LANCZOS4)
         y, x0 = int((f.shape[0] - self.h) * .4), (f.shape[1] - self.w) // 2; f = f[y:y + self.h, x0:x0 + self.w]
+        if self.s.get("impact") or self.s.get("action_cam"):   # the camera is thrown at the action, shakes, then keeps pushing in
+            t = i / FPS; hit = np.exp(-t * 5); z2 = 1.05 + .16 * hit + .05 * t; sh = (14 * hit + 2.5) * self.h / 1000
+            M = cv2.getRotationMatrix2D((self.w / 2, self.h / 2), 1.2 * hit * np.sin(t * 61), z2); M[:, 2] += sh * np.sin([t * 73, t * 59 + 1])
+            f = cv2.warpAffine(f, M, (self.w, self.h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
         f = cv2.addWeighted(f, 1.45, cv2.GaussianBlur(f, (0, 0), 2.2), -.45, 0).astype(np.float32)
         self._sparks(f, i / FPS); f = f * self.vig + self.grain[i % 5]; q = np.clip(f / 255, 0, 1); q += .08 * (q - .5) * (1 - np.abs(2 * q - 1))
         q = np.clip(q * 255, 0, 255).astype(np.uint8)

@@ -20,7 +20,7 @@ def load(ep: str) -> dict:
             mood, cam, fx, secs, prompt, action = [x.strip() for x in l[5:].split("|", 5)]
             names = re.findall(r"\{(\w+)\}", prompt)
             full = re.sub(r"\{(\w+)\}", lambda m: CH.get("looks_" + out["style"], {}).get(m[1], CH["looks"][m[1]]), prompt)
-            out["parts"][-1]["shots"].append({"mood": mood, "cam": cam, "fx": "embers" if fx == "impact" else fx, "impact": fx == "impact", "prompt": full,
+            out["parts"][-1]["shots"].append({"mood": mood, "cam": cam, "fx": "embers" if fx in ("impact", "action") else fx, "impact": fx == "impact", "action_cam": fx == "action", "prompt": full,
                                               "names": names, "lines": [], "secs": float(secs), "action": action, "place": ""})
         elif l.startswith("PLACE "): out["parts"][-1]["shots"][-1]["place"] = l[6:]
         else:
