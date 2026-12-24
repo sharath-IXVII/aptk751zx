@@ -39,6 +39,7 @@ jobs:
           mkdir -p build/pictures; git fetch -q --depth 1 origin "ramayana-art-$EP"; git archive FETCH_HEAD | tar -x -C build/pictures
       - name: Move
         run: |
+          python ramayana/move.py "$EP" ${{ matrix.n }}/40 "$PARTS" --check || exit 0   # an empty share needs no models
           pip install -q torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
           pip install -q diffusers==0.35.2 transformers==4.57.1 accelerate sentencepiece protobuf imageio imageio-ffmpeg safetensors
           python ramayana/move.py "$EP" ${{ matrix.n }}/40 "$PARTS"

@@ -44,7 +44,7 @@ if __name__ == "__main__":
                     if not a.sound_only: s["clip_" + sh] = str(B / f"clips/{name}.mp4")
                 last = i == len(p["shots"]) - 1; tall = sh == "tall"
                 jobs.append((s, sh, B / f"{sh}_{p['n']}_{i:02d}.mp4", p["n"] * 100 + i, i == 0, last,
-                             f"RAMAYANA  ·  EPISODE {ep['number']}  ·  PART {p['n']}" if tall else "", ("Follow for the next part" if p["n"] < 5 else "Next episode soon") if last and tall else ""))
+                             ("RAMAYANA" if a.ep[0] == "r" else f"RAMAYANA  ·  EPISODE {ep['number']}  ·  PART {p['n']}") if tall else "", ("Follow for the next story" if a.ep[0] == "r" else "Follow for the next part" if p["n"] < 5 else "Next episode soon") if last and tall else ""))
     (B / "timeline.json").write_text(json.dumps(ep, indent=1, ensure_ascii=False))
     if a.sound_only: sys.exit(0)
     missing = [x for j in jobs for x in [j[0].get("clip_" + j[1])] if x and not Path(x).exists()]

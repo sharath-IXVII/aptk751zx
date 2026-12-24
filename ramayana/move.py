@@ -3,11 +3,6 @@ python ramayana/move.py e01 0/20 [parts]   reads build/pictures and build/timeli
 import gc, json, os, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
-import torch
-from diffusers import AutoencoderKLLTXVideo, FlowMatchEulerDiscreteScheduler, LTXConditionPipeline, LTXVideoTransformer3DModel
-from diffusers.utils import export_to_video
-from PIL import Image
-from transformers import AutoTokenizer, T5EncoderModel
 from draw import picked, share, shots
 from script import load
 
@@ -21,7 +16,13 @@ todo = [w for w in shots(ep, parts) if (not ONLY or picked(w, ONLY)) and not (SK
 work = [w for w in share(todo, sys.argv[2]) if not Path(f"build/clips/{w[0]}_{w[1]:02d}_{w[2]}.mp4").exists()]
 durs = {(p["n"], i): s["dur"] for p in json.loads(Path("build/timeline.json").read_text())["parts"] for i, s in enumerate(p["shots"])}
 Path("build/clips").mkdir(parents=True, exist_ok=True)
-if not work: raise SystemExit(print("nothing to move"))
+if not work: raise SystemExit("nothing to move")
+if "--check" in sys.argv: raise SystemExit(0)
+import torch
+from diffusers import AutoencoderKLLTXVideo, FlowMatchEulerDiscreteScheduler, LTXConditionPipeline, LTXVideoTransformer3DModel
+from diffusers.utils import export_to_video
+from PIL import Image
+from transformers import AutoTokenizer, T5EncoderModel
 t = time.time()
 tok = AutoTokenizer.from_pretrained(R, subfolder="tokenizer")
 te = T5EncoderModel.from_pretrained("city96/t5-v1_1-xxl-encoder-bf16", torch_dtype=torch.bfloat16, low_cpu_mem_usage=True); emb = []

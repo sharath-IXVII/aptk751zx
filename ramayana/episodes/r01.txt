@@ -1,0 +1,27 @@
+# Reel 1. Source: Valmiki Ramayana, Kishkindha Kanda 64-67 and Sundara Kanda 1. Fast, with characters speaking.
+STYLE anime
+TITLE Hanuman's Leap
+HOOK He had forgotten how strong he was.
+
+PART Hanuman's Leap
+SHOT dread | push | embers | 3 | extreme close-up of the fierce eyes of {HANUMAN}, glowing amber irises, wind in his fur, firelight | his eyes snap open, sparks drift past
+JAMBAVAN: You have forgotten who you are.
+SHOT dread | pull | dust | 3 | a small army of tired monkey warriors standing on a dark rocky shore, giant black waves of an endless ocean before them, storm clouds, night | giant waves crash, wind blows
+ANGADA: No one can cross this.
+SHOT wonder | push | motes | 3 | {JAMBAVAN} raising one arm and pointing straight ahead, storm sky behind | he raises his arm, his fur blows in the wind
+JAMBAVAN: One can. Rise, Hanuman!
+SHOT grand | push | embers | 3 | {HANUMAN} kneeling on a dark rock with his head bowed, golden light beginning to glow from inside his chest | golden light grows in his chest, sparks rise
+SHOT grand | push | impact | 2 | {HANUMAN} standing up as a colossal giant taller than the mountains, clouds around his shoulders, golden light, tiny monkeys on the shore far below | he rises, clouds swirl around his shoulders, light bursts
+SHOT dread | push | impact | 2 | extreme close-up of a giant bare foot of a monkey giant with gold anklets crushing the top of a mountain, rocks exploding outward | the rock cracks and explodes outward
+SHOT grand | push | action | 2.5 | {HANUMAN} crouching on a mountain peak like a drawn bow, fists clenched, roaring, golden fire around him | he roars, golden fire bursts around him
+HANUMAN: Jai Shri Ram!
+SHOT grand | push | action | 2 | {HANUMAN} leaping up from an exploding mountain peak toward a giant full moon, arms stretched forward, red cloth streaming, rocks and torn trees flying up behind him | he shoots upward, rocks and trees fly up behind him
+SHOT grand | push | motes | 3 | {HANUMAN} flying straight toward the viewer through storm clouds, one fist forward, golden mace in the other hand, lightning around him, speed | clouds rush past him very fast, lightning flashes, cloth whips
+SHOT wonder | left | motes | 2.5 | aerial view of a dark ocean at night, the huge shadow of a flying Hanuman racing over the moonlit waves, the water parting beneath it | the shadow races forward, the sea splits open
+SHOT dread | push | impact | 3 | a gigantic sea serpent demoness with burning yellow eyes rising out of the black ocean, enormous jaws opening, rows of fangs, {HANUMAN} tiny in the air in front of her | the serpent rises, water pours from her jaws, her mouth opens
+SURASA: No one passes my mouth.
+SHOT grand | push | embers | 3 | {HANUMAN} floating in the night air before giant fangs, arms folded, smiling fearlessly | he smiles, his cloth and tail move in the wind
+HANUMAN: Then open it wider.
+SHOT grand | push | action | 2 | a tiny streak of golden fire bursting out between the giant fangs of a sea serpent, water and light exploding, night ocean | the golden streak shoots out toward us, water explodes
+SHOT grand | push | embers | 4 | {HANUMAN} seen from behind, crouching on a dark cliff, his long tail curling, a vast glittering golden island city below him in the moonlight | lights glitter in the city, his tail and red cloth move slowly
+HANUMAN: Mother Sita. I am here.
