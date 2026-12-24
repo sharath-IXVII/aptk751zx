@@ -136,7 +136,7 @@ class Clip:
             if not ok: break
             self.f.append(f)
         if len(self.f) < 24: raise RuntimeError("clip too short: " + shot["clip_" + shape])
-        self.dur = shot["dur"]; self.step = min(1.0, (len(self.f) - 1) / max(1, round(self.dur * FPS) - 1))   # a longer shot plays slightly slower
+        self.dur = shot["dur"]; self.step = min(1.5 if shot.get("clip") else 1.0, (len(self.f) - 1) / max(1, round(self.dur * FPS) - 1))   # a longer shot plays slightly slower
         yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); self.vig = (1 - .6 * np.clip((yy / h - .5) ** 2 + (xx / w - .5) ** 2 - .1, 0, 1))[..., None]
         self.grain = [r.normal(0, 2.0, (h, w, 1)).astype(np.float32) for _ in range(5)]
         self.p = r.random(({"embers": 60, "petals": 35, "motes": 40, "dust": 25, "birds": 15}[shot["fx"]], 5))
@@ -185,7 +185,7 @@ def names(shape, who):
     if not who: return None
     W, H = OUT[shape]; im = Image.new("RGBA", (W, H)); tall = shape == "tall"
     for k, (name, role) in enumerate(who[:2]):
-        if tall: x, y, an = W / 2, 1180 - 150 * (len(who[:2]) - 1 - k), "ms"
+        if tall: x, y, an = W / 2, 1060 - 150 * (len(who[:2]) - 1 - k), "ms"
         else: x, y, an = ((130, 800, "ls"), (W - 130, 800, "rs"))[k]
         mid = x if tall else x + (190 if an == "ls" else -190)   # soft dark shade so the gold reads on bright clothes
         sh = Image.new("L", (W, H)); ImageDraw.Draw(sh).ellipse((mid - 330, y - 85, mid + 330, y + 105), fill=190)

@@ -25,7 +25,7 @@ def draw(prompt, w, h, out, seed, refs=()):
 def shots(ep, parts=()):
     """Every (part number, shot number, shape, shot), in a fixed order."""
     return [(pi, si, sh, s) for pi, p in enumerate(ep["parts"], 1) if not parts or pi in parts
-            for si, s in enumerate(p["shots"]) for sh in ("wide", "tall")]
+            for si, s in enumerate(p["shots"]) for sh in ep["shapes"] if not s.get("clip")]
 
 
 def picked(w, spec):
@@ -53,12 +53,17 @@ if __name__ == "__main__":
         redo = os.getenv("REDO", "")   # draw these again with a new seed
         name = lambda w: Path(f"build/pictures/{w[0]}_{w[1]:02d}_{w[2]}.png")
         ep = load(sys.argv[2]); look = CH["styles"][ep["style"]]; cast = HERE / ("cast" if ep["style"] == "film" else f"cast/{ep['style']}")
+        need = lambda w: [name(w).with_suffix(".jpg")] + ([name(w).with_name(name(w).stem + "_b.jpg")] if w[3].get("end") else [])
         ready = lambda s: ep["style"] != "film" or all((cast / f"{n}.jpg").exists() for n in s["names"])
-        todo = [w for w in shots(ep, parts) if (picked(w, redo) if redo else not name(w).with_suffix(".jpg").exists()) and ready(w[3])]
+        todo = [w for w in shots(ep, parts) if (picked(w, redo) if redo else not all(q.exists() for q in need(w))) and ready(w[3])]
         only = set(filter(None, os.getenv("ONLY", "").split(",")))   # e.g. RAMA15,VISHNU: just the scenes with them
         if only: todo = [w for w in todo if only & set(w[3]["names"])]
         print(len(todo), "pictures to draw in total", flush=True)
         for w in share(todo, sys.argv[3]):
             pi, si, sh, s = w; refs = [cast / f"{n}.jpg" for n in dict.fromkeys(s["names"]) if (cast / f"{n}.jpg").exists()][:2]
             style = look if s["names"] else look.replace("intricate handcrafted costumes, ", "")   # else every bare hand gets royal sleeves
-            draw(f"{s['prompt']}. {style}", *SIZE[sh], name(w), 1000 * pi + 10 * si + 7 + (int(os.getenv("GITHUB_RUN_NUMBER", 1)) * 100000 if redo else 0), refs); jpg(name(w))
+            files = need(w); seed = 1000 * pi + 10 * si + 7 + (int(os.getenv("GITHUB_RUN_NUMBER", 1)) * 100000 if redo else 0)
+            if redo or not files[0].exists(): draw(f"{s['prompt']}. {style}", *SIZE[sh], name(w), seed, refs); jpg(name(w))
+            if s.get("end"):   # drawn from the first pose, so the hero, the place and the light stay the same
+                out = files[1].with_suffix(".png")
+                draw(f"The same characters, same costume, same place and same drawing style as the reference image. Now {s['end']}. {style}", *SIZE[sh], out, seed + 1, [files[0]]); jpg(out)

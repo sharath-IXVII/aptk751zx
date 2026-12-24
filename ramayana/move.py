@@ -23,6 +23,7 @@ from diffusers import AutoencoderKLLTXVideo, FlowMatchEulerDiscreteScheduler, LT
 from diffusers.utils import export_to_video
 from PIL import Image
 from transformers import AutoTokenizer, T5EncoderModel
+from diffusers.pipelines.ltx.pipeline_ltx_condition import LTXVideoCondition
 t = time.time()
 tok = AutoTokenizer.from_pretrained(R, subfolder="tokenizer")
 te = T5EncoderModel.from_pretrained("city96/t5-v1_1-xxl-encoder-bf16", torch_dtype=torch.bfloat16, low_cpu_mem_usage=True); emb = []
@@ -33,10 +34,16 @@ for pi, si, sh, s in work:
 del te; gc.collect(); print("MOVE prompts", round(time.time() - t), "s", flush=True)
 tr = LTXVideoTransformer3DModel.from_single_file(F, torch_dtype=torch.float32); vae = AutoencoderKLLTXVideo.from_single_file(F, torch_dtype=torch.float32); vae.enable_tiling()
 pipe = LTXConditionPipeline(scheduler=FlowMatchEulerDiscreteScheduler(shift=1.0, use_dynamic_shifting=False), vae=vae, text_encoder=None, tokenizer=tok, transformer=tr)
+def still(name, w, h):
+    im = Image.open(f"build/pictures/{name}.jpg").convert("RGB"); k = max(w / im.width, h / im.height)
+    im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS); x, y = (im.width - w) // 2, (im.height - h) // 2
+    return im.crop((x, y, x + w, y + h))
+
+
 for (pi, si, sh, s), (e, m) in zip(work, emb):
-    t = time.time(); w, h = SIZE[sh]; name = f"{pi}_{si:02d}_{sh}"; im = Image.open(f"build/pictures/{name}.jpg").convert("RGB")
-    k = max(w / im.width, h / im.height); im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS); x, y = (im.width - w) // 2, (im.height - h) // 2; im = im.crop((x, y, x + w, y + h))
+    t = time.time(); w, h = SIZE[sh]; name = f"{pi}_{si:02d}_{sh}"; im = still(name, w, h)
     n = min(121, int(-(-durs[pi, si] * 24 // 8)) * 8 + 1)
-    v = pipe(image=im, prompt_embeds=e, prompt_attention_mask=m, width=w, height=h, num_frames=n, frame_rate=24, timesteps=[1000, 993, 987, 981, 975, 909, 725, 0.03],
+    conds = [LTXVideoCondition(image=im, frame_index=0)] + ([LTXVideoCondition(image=still(f"{name}_b", w, h), frame_index=n - 1)] if s.get("end") else [])
+    v = pipe(conditions=conds, prompt_embeds=e, prompt_attention_mask=m, width=w, height=h, num_frames=n, frame_rate=24, timesteps=[1000, 993, 987, 981, 975, 909, 725, 0.03],
              guidance_scale=1.0, image_cond_noise_scale=.025, decode_timestep=.05, decode_noise_scale=.025, generator=torch.Generator().manual_seed(1000 * pi + si)).frames[0]
     export_to_video(v, f"build/clips/{name}.mp4", fps=24, quality=9); print("MOVED", name, n, "frames", round(time.time() - t), "s", flush=True)

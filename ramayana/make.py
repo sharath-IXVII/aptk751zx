@@ -18,8 +18,8 @@ def seconds(f): return float(subprocess.check_output(["ffprobe", "-v", "error", 
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("ep"); a.add_argument("--fake", action="store_true"); a.add_argument("--parts", default="")
-    a.add_argument("--shapes", default="wide,tall"); a.add_argument("--shots", type=int, default=0); a.add_argument("--sound-only", action="store_true"); a = a.parse_args()
-    B = Path("build"); B.mkdir(exist_ok=True); ep = load(a.ep); shapes = a.shapes.split(","); t0 = time.time()
+    a.add_argument("--shapes", default=""); a.add_argument("--shots", type=int, default=0); a.add_argument("--sound-only", action="store_true"); a = a.parse_args()
+    B = Path("build"); B.mkdir(exist_ok=True); ep = load(a.ep); shapes = a.shapes.split(",") if a.shapes else ep["shapes"]; t0 = time.time()
     keep = [int(x) - 1 for x in a.parts.split(",")] if a.parts else range(len(ep["parts"]))
     ep["parts"] = [dict(ep["parts"][i], n=i + 1) for i in keep]
     if a.shots:

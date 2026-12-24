@@ -66,13 +66,15 @@ jobs:
       - name: Clips
         run: |
           mkdir -p build/clips; for id in $REUSE ${{ github.run_id }}; do gh run download $id -R ${{ github.repository }} -p 'shots-*' -D /tmp/dl/$id || true; cp /tmp/dl/$id/*/*.mp4 build/clips/ || true; done; ls build/clips | wc -l
+          PYTHONPATH=ramayana python -c "import sys, script; e = script.load(sys.argv[1]); [print(s['clip'], f'{i}_{j:02d}_{sh}') for i, p in enumerate(e['parts'], 1) for j, s in enumerate(p['shots']) if s.get('clip') for sh in e['shapes']]" "$EP" > /tmp/unbroken
+          while read c f; do git fetch -q --depth 1 origin "ramayana-chain-$c" && git show FETCH_HEAD:chain.mp4 > build/clips/$f.mp4; done < /tmp/unbroken
       - run: mkdir -p build/pictures; git fetch -q --depth 1 origin "ramayana-art-$EP"; git archive FETCH_HEAD | tar -x -C build/pictures
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg && pip install -q -r ramayana/requirements.txt
       - run: python ramayana/make.py "$EP" --parts "$PARTS"
       - name: Preview branch
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mkdir -p /tmp/p; cp build/*.jpg /tmp/p/; for f in build/film.mp4 build/short?.mp4; do ffmpeg -y -loglevel error -i $f -vf "scale='if(gt(iw,ih),960,540)':-2" -c:v libx264 -crf 27 -c:a aac /tmp/p/$(basename $f); done
+          mkdir -p /tmp/p; cp build/*.jpg /tmp/p/; for f in build/film.mp4 build/short?.mp4; do [ -f $f ] || continue; ffmpeg -y -loglevel error -i $f -vf "scale='if(gt(iw,ih),960,720)':-2" -c:v libx264 -crf 23 -c:a aac /tmp/p/$(basename $f); done
           cd /tmp/p && git init -q && git checkout -q -b ramayana-preview && git config user.name bot && git config user.email bot@users.noreply.github.com && git add -A && git commit -qm "Preview"
           git push -qf "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}" ramayana-preview
       - name: Upload private

@@ -7,13 +7,16 @@ CH = json.loads((HERE / "characters.json").read_text())
 
 
 def load(ep: str) -> dict:
-    out = {"key": ep, "number": int(ep[1:]), "style": "film", "parts": []}
+    out = {"key": ep, "number": int(ep[1:]), "style": "film", "shapes": ["wide", "tall"], "parts": []}
     for raw in (HERE / f"episodes/{ep}.txt").read_text().splitlines():
         l = raw.strip()
         if not l or l.startswith("#"):
             continue
         if l.startswith("TITLE "): out["title"] = l[6:]
         elif l.startswith("STYLE "): out["style"] = l[6:]   # a key of "styles" in characters.json
+        elif l.startswith("SHAPES "): out["shapes"] = l[7:].split()
+        elif l.startswith("END "): out["parts"][-1]["shots"][-1]["end"] = l[4:]     # the pose this shot moves to
+        elif l.startswith("CLIP "): out["parts"][-1]["shots"][-1]["clip"] = l[5:]    # an unbroken shot made by chain.py
         elif l.startswith("HOOK "): out["hook"] = l[5:]
         elif l.startswith("PART "): out["parts"].append({"title": l[5:], "shots": []})
         elif l.startswith("SHOT "):
