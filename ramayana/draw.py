@@ -29,8 +29,8 @@ def shots(ep, parts=()):
 
 
 def picked(w, spec):
-    """spec: comma list like "2_06,1_08_wide" (part_shot, or part_shot_shape)."""
-    k = f"{w[0]}_{w[1]:02d}"; return k in spec.split(",") or f"{k}_{w[2]}" in spec.split(",")
+    """spec: comma list like "2_06,1_08_wide,1_03b" (part_shot, part_shot_shape, or part_shot + b for only its end pose)."""
+    k = f"{w[0]}_{w[1]:02d}"; return k in spec.split(",") or k + "b" in spec.split(",") or f"{k}_{w[2]}" in spec.split(",")
 
 
 def share(items, spec):
@@ -63,7 +63,8 @@ if __name__ == "__main__":
             pi, si, sh, s = w; refs = [cast / f"{n}.jpg" for n in dict.fromkeys(s["names"]) if (cast / f"{n}.jpg").exists()][:2]
             style = look if s["names"] else look.replace("intricate handcrafted costumes, ", "")   # else every bare hand gets royal sleeves
             files = need(w); seed = 1000 * pi + 10 * si + 7 + (int(os.getenv("GITHUB_RUN_NUMBER", 1)) * 100000 if redo else 0)
-            if redo or not files[0].exists(): draw(f"{s['prompt']}. {style}", *SIZE[sh], name(w), seed, refs); jpg(name(w))
+            end_only = f"{pi}_{si:02d}b" in redo.split(",")
+            if not end_only and (redo or not files[0].exists()): draw(f"{s['prompt']}. {style}", *SIZE[sh], name(w), seed, refs); jpg(name(w))
             if s.get("end"):   # drawn from the first pose, so the hero, the place and the light stay the same
                 out = files[1].with_suffix(".png")
-                draw(f"The same characters, same costume, same place and same drawing style as the reference image. Now {s['end']}. {style}", *SIZE[sh], out, seed + 1, [files[0]]); jpg(out)
+                draw(f"The same characters, same costume, same place and same drawing style as the first reference image. Now {s['end']}. {style}", *SIZE[sh], out, seed + 1, [files[0], *([cast / f"{n}.jpg" for n in dict.fromkeys(s["names"] + s["end_names"]) if (cast / f"{n}.jpg").exists()][:1])]); jpg(out)

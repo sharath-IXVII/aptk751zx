@@ -15,7 +15,7 @@ def load(ep: str) -> dict:
         if l.startswith("TITLE "): out["title"] = l[6:]
         elif l.startswith("STYLE "): out["style"] = l[6:]   # a key of "styles" in characters.json
         elif l.startswith("SHAPES "): out["shapes"] = l[7:].split()
-        elif l.startswith("END "): out["parts"][-1]["shots"][-1]["end"] = l[4:]     # the pose this shot moves to
+        elif l.startswith("END "): out["parts"][-1]["shots"][-1]["end"] = re.sub(r"\{(\w+)\}", lambda m: CH.get("looks_" + out["style"], {}).get(m[1], CH["looks"][m[1]]), l[4:]); out["parts"][-1]["shots"][-1]["end_names"] = re.findall(r"\{(\w+)\}", l[4:])     # the pose this shot moves to
         elif l.startswith("CLIP "): out["parts"][-1]["shots"][-1]["clip"] = l[5:]    # an unbroken shot made by chain.py
         elif l.startswith("HOOK "): out["hook"] = l[5:]
         elif l.startswith("PART "): out["parts"].append({"title": l[5:], "shots": []})
