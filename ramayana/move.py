@@ -42,8 +42,9 @@ def still(name, w, h):
 
 for (pi, si, sh, s), (e, m) in zip(work, emb):
     t = time.time(); w, h = SIZE[sh]; name = f"{pi}_{si:02d}_{sh}"; im = still(name, w, h)
-    n = min(121, int(-(-durs[pi, si] * 24 // 8)) * 8 + 1)
+    n = min(73 if s.get("end") else 121, int(-(-durs[pi, si] * 24 // 8)) * 8 + 1)
     conds = [LTXVideoCondition(image=im, frame_index=0)] + ([LTXVideoCondition(image=still(f"{name}_b", w, h), frame_index=n - 1)] if s.get("end") else [])
+    # fewer frames for pose to pose: long ones run a free machine out of memory, and film.py spreads the movement anyway
     v = pipe(conditions=conds, prompt_embeds=e, prompt_attention_mask=m, width=w, height=h, num_frames=n, frame_rate=24, timesteps=[1000, 993, 987, 981, 975, 909, 725, 0.03],
              guidance_scale=1.0, image_cond_noise_scale=.025, decode_timestep=.05, decode_noise_scale=.025, generator=torch.Generator().manual_seed(1000 * pi + si)).frames[0]
     export_to_video(v, f"build/clips/{name}.mp4", fps=24, quality=9); print("MOVED", name, n, "frames", round(time.time() - t), "s", flush=True)
