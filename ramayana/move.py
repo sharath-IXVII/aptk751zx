@@ -16,7 +16,8 @@ SIZE = {"wide": (832, 480), "tall": (480, 832)}
 CAM = {"push": "slow camera push-in", "pull": "slow camera pull-back", "left": "slow camera pan left", "right": "slow camera pan right", "rise": "camera slowly rising"}
 parts = [int(x) for x in sys.argv[3].split(",")] if len(sys.argv) > 3 and sys.argv[3] else []
 ONLY, SKIP = os.getenv("ONLY", ""), os.getenv("SKIP", "")
-todo = [w for w in shots(load(sys.argv[1]), parts) if (not ONLY or picked(w, ONLY)) and not (SKIP and picked(w, SKIP))]
+ep = load(sys.argv[1]); LOOK = {"film": "Cinematic film shot", "anime": "Hand-drawn 2D anime action scene, cel shading"}[ep["style"]]
+todo = [w for w in shots(ep, parts) if (not ONLY or picked(w, ONLY)) and not (SKIP and picked(w, SKIP))]
 work = [w for w in share(todo, sys.argv[2]) if not Path(f"build/clips/{w[0]}_{w[1]:02d}_{w[2]}.mp4").exists()]
 durs = {(p["n"], i): s["dur"] for p in json.loads(Path("build/timeline.json").read_text())["parts"] for i, s in enumerate(p["shots"])}
 Path("build/clips").mkdir(parents=True, exist_ok=True)
@@ -25,7 +26,7 @@ t = time.time()
 tok = AutoTokenizer.from_pretrained(R, subfolder="tokenizer")
 te = T5EncoderModel.from_pretrained("city96/t5-v1_1-xxl-encoder-bf16", torch_dtype=torch.bfloat16, low_cpu_mem_usage=True); emb = []
 for pi, si, sh, s in work:
-    text = f"Cinematic film shot, {CAM[s['cam']]}. {s['prompt']}. {s['action']}. Natural realistic movement, dramatic light, film grain."
+    text = f"{LOOK}, {CAM[s['cam']]}. {s['prompt']}. {s['action']}. {'Natural realistic movement, dramatic light, film grain' if ep['style'] == 'film' else 'Fast dynamic movement, flying sparks, dramatic light'}."
     x = tok(text, padding="max_length", max_length=192, truncation=True, return_tensors="pt")
     with torch.no_grad(): emb.append((te(x.input_ids, attention_mask=x.attention_mask)[0].float(), x.attention_mask))
 del te; gc.collect(); print("MOVE prompts", round(time.time() - t), "s", flush=True)

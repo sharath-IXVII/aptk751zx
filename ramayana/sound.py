@@ -171,7 +171,12 @@ def part(p, fake=False):
     for s in p["shots"]:
         m = int(s["dur"] * SR); f = _fx(s["fx"], m); k = SR // 5; f[:k] *= np.linspace(0, 1, k); f[-k:] *= np.linspace(1, 0, k)
         _add(music, f, s["start"])
+        if s.get("impact"): _add(music, _drum(38), s["start"], 1.5); _add(music, _thunder(), s["start"], .45)
         if "lightning" in s["prompt"]: _add(music, _thunder(), s["start"] + .3, .5)
+    if p.get("fast"):   # driving war drums that grow through the part
+        step = 60 / 138 / 2; hits = {0: (52, .55), 3: (74, .3), 4: (52, .4), 6: (74, .32), 7: (96, .2)}
+        for q in range(int((t - .5) / step)):
+            if q % 8 in hits: f, g = hits[q % 8]; _add(music, _drum(f), q * step, g * (.35 + .65 * q * step / t))
     return finish(voice, music), t
 
 

@@ -150,7 +150,16 @@ class Clip:
         y, x0 = int((f.shape[0] - self.h) * .4), (f.shape[1] - self.w) // 2; f = f[y:y + self.h, x0:x0 + self.w]
         f = cv2.addWeighted(f, 1.45, cv2.GaussianBlur(f, (0, 0), 2.2), -.45, 0).astype(np.float32)
         self._sparks(f, i / FPS); f = f * self.vig + self.grain[i % 5]; q = np.clip(f / 255, 0, 1); q += .08 * (q - .5) * (1 - np.abs(2 * q - 1))
-        return np.clip(q * 255, 0, 255).astype(np.uint8)
+        q = np.clip(q * 255, 0, 255).astype(np.uint8)
+        return self._ink(q, i) if self.s.get("impact") and i < 5 else q
+
+    def _ink(self, f, i):
+        """A hand-inked impact frame: white lines on black, with rays bursting from the middle."""
+        g = cv2.GaussianBlur(cv2.cvtColor(f, cv2.COLOR_BGR2GRAY), (0, 0), 1.6).astype(np.float32); h, w = g.shape
+        ink = 1 / (1 + np.exp(-(g - cv2.GaussianBlur(g, (0, 0), 38) - 6) / 3)); yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); dy, dx = yy - h * .5, xx - w * .5
+        n = 220; r = np.random.default_rng(i // 2); ray = r.random(n)[((np.arctan2(dy, dx) / np.pi + 1) * n / 2).astype(int) % n]; far = np.hypot(dx, dy) / np.hypot(w, h) * 2
+        ink = np.maximum(ink, (ray > .72) * (far > .45 + .4 * ray)); ink = 1 - ink if i >= 3 else ink
+        return np.repeat((ink * 245 + 5).astype(np.uint8)[..., None], 3, 2)
 
 
 def _split(im):
