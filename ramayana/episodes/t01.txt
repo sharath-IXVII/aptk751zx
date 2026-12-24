@@ -12,10 +12,10 @@ SHOT wonder | push | motes | 3 | {BRAHMA} floating in blazing golden light above
 BRAHMA: Ask.
 SHOT dread | push | embers | 3.5 | {RAVANA_ASCETIC} rising to his feet, roaring at the sky, arms spread wide, fire exploding behind him | he throws his arms wide and roars, fire explodes
 RAVANA: Let no god kill me!
-SHOT dread | push | impact | 2.5 | {RAVANA} in golden armour slamming one foot down on a mountain peak, lightning striking, rock shattering, low angle | the rock shatters, lightning flashes, cloak whips
+SHOT dread | push | impact | 2.5 | {RAVANA} slamming one foot down on a mountain peak, lightning striking, rock shattering, low angle | the rock shatters, lightning flashes, cloak whips
 SHOT grand | left | embers | 2.5 | {RAVANA} leaping through the night sky in front of a giant full moon, crimson cloak streaming, sword in hand | he flies across the moon, cloak streaming
 SHOT dread | push | impact | 2.5 | {RAVANA} landing on a golden palace roof, one knee and one fist down, tiles exploding outward, fire | tiles burst outward, flames roll away from him
 SHOT dread | rise | embers | 3 | {RAVANA} standing on a golden palace roof seen from behind, a vast burning golden city below, dark sea, moonlight | flames and smoke rise from the city, his cloak blows
-SHOT dread | push | embers | 3.5 | extreme close-up of one tiny black ant walking across a golden armoured glove, firelight | the ant walks forward, firelight flickers
+SHOT dread | push | embers | 3.5 | extreme close-up of one tiny black ant walking across the back of a large brown hand with heavy gold rings, firelight | the ant walks forward, firelight flickers
 BRAHMA: And men?
-SHOT grand | push | motes | 4 | a lone young Indian archer prince in yellow silk with dusky blue skin, long dark hair, seen from behind on a cliff, drawing a huge bow toward a burning city across the sea, rising sun | he draws the bow, wind whips his hair, the arrow tip glows
+SHOT grand | push | motes | 4 | a lone young Indian archer prince with dusky blue-grey skin, bare back, long dark hair in a topknot, draped yellow silk dhoti, gold armbands, quiver of arrows, seen from behind on a cliff, drawing a huge bow toward a burning city across the sea, rising sun | he draws the bow, wind whips his hair, the arrow tip glows

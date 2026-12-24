@@ -182,6 +182,11 @@
  },
  "styles": {
   "film": "epic live-action historical fantasy film still, ancient India, photorealistic, anamorphic lens, dramatic volumetric light, rich gold and deep teal colour grade, intricate handcrafted costumes, natural skin texture, shallow depth of field, reverent mood, no text, no watermark",
-  "anime": "hand-drawn 2D anime film frame, cel shading, bold clean ink lines, painted detailed background, dramatic rim light, deep night blues with glowing orange fire and crimson, muscular heroic Indian mythology character design, dynamic action composition, no text, no watermark, not a photo, not 3D"
+  "anime": "still from a dark prestige Japanese anime feature film, late 1990s hand-painted cel look, thin delicate dark brown linework, realistic anatomy and proportions, muted desaturated palette of near-black, umber, maroon and burnt orange, softly painted gouache background with rich detail, low-key firelight, deep shadows, subtle film grain, intricate handcrafted costumes, ancient India, no text, no watermark, not a comic book, no thick outlines"
+ },
+ "looks_anime": {
+  "RAVANA": "King Ravana, a towering powerful Indian king with fierce kohl-lined eyes, curled black moustache, long black hair, tall tiered conical golden Indian temple crown without horns, bare muscular chest with heavy layered gold necklaces, gold armbands, maroon silk dhoti and long dark red shawl",
+  "RAVANA_ASCETIC": "a powerful muscular brown-skinned Indian ascetic with very long matted black hair, black beard, grey ash smeared on his skin, rudraksha beads, dark cloth at the waist",
+  "BRAHMA": "the creator god Brahma, a radiant ancient Indian deity with long white beard, tiered golden crown and white silk, seated on a giant pale lotus"
  }
 }
