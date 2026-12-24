@@ -1,0 +1,8 @@
+{"who": "HANUMAN", "style": "anime", "size": [480, 832], "seed": 4100,
+ "place": "Side view, full body in frame, night, a rocky mountain peak above a dark ocean, one giant pale full moon, storm clouds",
+ "keys": [
+  {"pose": "He stands upright on the mountain peak facing right, fists clenched, tail raised, red sash blowing in the wind", "action": "He bends his knees and sinks into a deep crouch, his arms swing back, dust and sparks rise from the rock", "frames": 49},
+  {"pose": "he is crouched very low on the mountain peak facing right, knees fully bent, arms swung back behind him, golden sparks rising, rock cracking under his feet", "action": "He explodes upward off the rock, arms swinging forward, his legs straighten, the peak shatters below him", "frames": 41},
+  {"pose": "he has just leapt off the mountain peak, body stretched diagonally up to the right, arms reaching forward, legs trailing, the peak bursting into flying rocks below his feet", "action": "He soars up and to the right, rocks fall away below, clouds stream past, his sash and tail whip behind him", "frames": 49},
+  {"pose": "he is flying high in the sky facing right, body horizontal, one fist forward, in front of the giant full moon, the mountain now small far below, clouds streaming", "action": "He flies on fast toward the horizon and grows smaller, clouds rush past, the ocean glitters below", "frames": 49},
+  {"pose": "he is small and far away, flying over the vast moonlit ocean toward a tiny glittering golden city on the horizon, seen from behind", "action": "", "frames": 0}]}
