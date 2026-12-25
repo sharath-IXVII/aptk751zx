@@ -1,0 +1,21 @@
+name: Voice probe
+on:
+  push: {branches: [test/voices]}
+permissions: {contents: read}
+jobs:
+  info:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for m in kenpath/svara-tts-v1 maya-research/maya-2-native maya-research/maya2-native maya-research/Maya-2-Native ai4bharat/indic-parler-tts ai4bharat/IndicF5 hyperneuronAILabs/quipus-0.6-speechv2 rhasspy/piper-voices SPRINGLab/F5-Hindi-24KHz hexgrad/Kokoro-82M mradermacher/svara-tts-v1-GGUF; do
+            curl -s "https://huggingface.co/api/models/$m?blobs=true" | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin);print('##','$m',d.get('error',''),'gated',d.get('gated'),[t for t in d.get('tags',[]) if 'license' in t],d.get('downloads'))
+          s=d.get('siblings',[])
+          s=[x for x in s if 'piper' not in '$m' or any(k in x['rfilename'] for k in ('te_IN','hi_IN','kn_IN'))]
+          for x in s[:45]: print('  ',x['rfilename'],(x.get('size') or 0)>>20)"
+          done
+          for q in "svara gguf" "maya 2 native" "kannada tts" "telugu tts" "indic tts"; do echo "== $q"; curl -s "https://huggingface.co/api/models?search=$(echo $q|sed 's/ /%20/g')&sort=downloads&direction=-1&limit=14" | python3 -c "
+          import json,sys
+          for d in json.load(sys.stdin): print('  ',d['id'],d.get('downloads'),[t for t in d.get('tags',[]) if 'license' in t])"; done
+          for m in kenpath/svara-tts-v1 hyperneuronAILabs/quipus-0.6-speechv2; do echo "######## $m"; curl -sL https://huggingface.co/$m/raw/main/README.md | head -260; done
