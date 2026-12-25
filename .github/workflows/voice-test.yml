@@ -1,0 +1,27 @@
+name: Telugu and Kannada voice test
+on:
+  push: {branches: [test/voices-run]}
+permissions: {contents: read}
+jobs:
+  say:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy: {fail-fast: false, matrix: {lang: [te, kn]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          git clone -q --depth 1 https://github.com/MayaResearch/maya2-native /tmp/voice-src
+          pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "transformers==5.6.2" "tokenizers>=0.22,<0.23" speechbrain==1.1.2 "huggingface_hub>=1.0" safetensors pyyaml scipy soundfile numpy
+      - run: |
+          mkdir out; python - <<'P'
+          import sys, time; sys.path.insert(0, 'howto'); import voices as V, soundfile as sf
+          L = '${{ matrix.lang }}'
+          T = {'te': 'మరి చక్రాలను తిప్పేది ఎవరు? ఒక మోటార్. దీన్ని యాక్సిల్ పక్కన బిగించండి.', 'kn': 'ಆದರೆ ಚಕ್ರಗಳನ್ನು ತಿರುಗಿಸುವವರು ಯಾರು? ಒಂದು ಮೋಟಾರ್. ಇದನ್ನು ಆಕ್ಸಲ್ ಪಕ್ಕದಲ್ಲಿ ಜೋಡಿಸಿ.'}[L]
+          for v in ['Malini', 'Jahnavi', 'Siddhant']:
+              t = time.time(); a, ok = V.say(T, L, v); sf.write(f'out/{L}_{v}.wav', a, 24000); print(L, v, 'audio', round(len(a) / 24000, 1), 's took', round(time.time() - t), 's ended', ok, flush=True)
+          P
+      - uses: actions/upload-artifact@v4
+        with: {name: "voices-${{ matrix.lang }}", path: out, retention-days: 5}
