@@ -8,7 +8,7 @@ B = Path("build/how"); FPS, W, H = 30, 1080, 1920
 
 
 LANG = os.environ.get("FILM_LANG", "en")
-TEACHER = {"en": dict(voice="af_heart", speed=1.06), "hi": dict(voice="hf_alpha", speed=1.0)}
+TEACHER = {"en": dict(voice="af_heart", speed=1.06), "hi": dict(voice="hf_alpha", speed=1.25)}
 
 
 def script(story):
@@ -77,14 +77,14 @@ class Captions:
     """Up to four words at a time near the top; the important word turns yellow as it is spoken."""
     def __init__(self, T, story, size):
         self.k = size[1] / 1920; self.size, self.story, self.g, self.c = size, story, [], {}
-        for l in T["lines"]:
-            cur = []
+        for l in T["lines"]:   # each phrase is shared into even pieces of up to four words, so no lonely leftovers
+            part = []
             for w in l["words"]:
-                cur.append(w)
-                if len(cur) >= 4 or w[0][-1] in ".,?!।": self.g.append(cur); cur = []
-            if cur: self.g.append(cur)
-        for i in range(len(self.g) - 1, 0, -1):   # no lonely word on screen, unless it is a whole sentence
-            if len(self.g[i]) == 1 and len(self.g[i - 1]) <= 4 and self.g[i - 1][-1][0][-1] not in ".?!,।": self.g[i - 1] += self.g.pop(i)
+                part.append(w)
+                if w[0][-1] in ".,?!।": self.g += self.share(part); part = []
+            if part: self.g += self.share(part)
+    @staticmethod
+    def share(p): n = -(-len(p) // 4); q = [round(i * len(p) / n) for i in range(n + 1)]; return [p[x:y] for x, y in zip(q, q[1:])]
     def lay(self, x, t):
         from PIL import Image, ImageDraw, ImageFont, ImageFilter
         for i, g in enumerate(self.g):
