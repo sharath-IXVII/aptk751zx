@@ -34,3 +34,68 @@ def say(text, lang, voice="Malini", seed=1):
             p[AEOS_CLASS] = 0; fr = m.depth.generate(h, torch.multinomial(p / p.sum(), 1), mem, q_serve=32, temp=.7, top_k=64, ref_mask=mask)[0]; out.append(fr)
             h, past = m.backbone(m.audio_in.frames(fr[None], 32)[None].float(), past_key_values=past, use_cache=True); h = h[:, -1]
         a = g["mimi"].decode(torch.stack(out, -1)[None].long())[0][0, 0].float().numpy(); return a, t < cap - 1
+
+
+_w = {}
+def _listener():
+    if not _w: import stable_whisper; _w["m"] = stable_whisper.load_model(os.environ.get("ASR", "large-v3-turbo"))
+    return _w["m"]
+
+
+def _k16(a): from scipy.signal import resample_poly; return resample_poly(a, 2, 3).astype(np.float32)
+def _bare(s): import re; return re.sub(r"[^\w\u0900-\u0D7F]|[\u200c\u200d]", "", s)
+
+
+def heard(a, text, lang):
+    """0..1: how much of the sentence a listening program understands. Used only to compare recordings of the same line."""
+    import difflib; t = _listener().transcribe(_k16(a), language=lang, fp16=False, verbose=None, regroup=False).text; return difflib.SequenceMatcher(None, _bare(t), _bare(text), autojunk=False).ratio(), t
+
+
+def weight(w):
+    """Roughly how many syllables a word has."""
+    n = sum(1 for i, c in enumerate(w) if ("\u0900" <= c <= "\u0D7F" and c.isalpha()) and not (i + 1 < len(w) and w[i + 1] in "\u094d\u0c4d\u0ccd")); return max(1, n) + .4
+
+
+def by_pauses(a, text):
+    """Word times from the pauses: every comma and full stop is matched with a silence, words in between share the time."""
+    ws = text.split(); e = np.sqrt(np.convolve(a ** 2, np.ones(480) / 480, "same")); loud = np.percentile(e, 90); on = np.flatnonzero(e > .06 * loud); a0, a1 = on[0] / SR, on[-1] / SR
+    q = np.r_[0, (e < .06 * loud).astype(int), 0]; d = np.diff(q); gaps = [(s / SR, t / SR) for s, t in zip(np.flatnonzero(d == 1), np.flatnonzero(d == -1)) if (t - s) / SR > .12 and s / SR > a0 and t / SR < a1]
+    cuts = [i for i, w in enumerate(ws[:-1]) if w[-1] in ".,?!।"]; W = np.r_[0, np.cumsum([weight(w) for w in ws])]; K, G = len(cuts), len(gaps); talk = a1 - a0 - sum(t - s for s, t in gaps)
+    spoken = lambda x: (x - a0) - sum(max(0, min(x, t) - s) for s, t in gaps)   # talking time before x
+    cost = np.full((K + 1, G + 1), 1e9); cost[0] = 0; back = {}
+    for i in range(1, K + 1):
+        for j in range(G + 1):
+            cost[i, j], back[i, j] = cost[i - 1, j] + 1.2, (i - 1, j, None)   # this mark has no pause
+            if j and cost[i, j - 1] <= cost[i, j]: cost[i, j], back[i, j] = cost[i, j - 1], (i, j - 1, None)
+            if j:
+                s, t = gaps[j - 1]; c = cost[i - 1, j - 1] + abs(spoken(s) - talk * W[cuts[i - 1] + 1] / W[-1]) - .8 * min(.5, t - s)
+                if c < cost[i, j]: cost[i, j], back[i, j] = c, (i - 1, j - 1, j - 1)
+    at, i, j = {}, K, G
+    while i: pi, pj, g = back[i, j]; at.update({cuts[i - 1]: gaps[g]} if g is not None else {}); i, j = pi, pj
+    out, first, t0 = [], 0, a0
+    for c in sorted(at) + [len(ws) - 1]:
+        end = at[c][0] if c in at else a1; q = t0 + (end - t0) * (W[first:c + 2] - W[first]) / (W[c + 1] - W[first]); out += [(q[n], q[n + 1]) for n in range(c + 1 - first)]
+        if c in at: first, t0 = c + 1, at[c][1]
+    return out
+
+
+def align(a, text, lang):
+    """Word times: the pauses give the frame; the listening program may move a word by up to 0.35 s."""
+    base = by_pauses(a, text); ws = text.split(); far = 0
+    try:
+        got = [w for s in _listener().align(_k16(a), text, language=lang, fp16=False, verbose=None).segments for w in s.words]; txt = "".join(w.word.replace(" ", "") for w in got)
+        if txt != "".join(ws): raise ValueError("other words")
+        c = np.r_[0, np.cumsum([len(w.word.replace(" ", "")) for w in got])]; start = np.interp(np.r_[0, np.cumsum([len(w) for w in ws])][:-1], c, [w.start for w in got] + [got[-1].end])
+        keep = [abs(s - b[0]) <= .35 for s, b in zip(start, base)]; far = keep.count(False); st = [float(s) if k else b[0] for s, b, k in zip(start, base, keep)]
+    except Exception as x: print("pauses only:", str(x)[:80]); st = [b[0] for b in base]
+    st = np.maximum.accumulate(st); print(f"words {len(ws)}, moved back to the pauses: {far}"); return [(float(s), float(max(s + .06, min(b[1], n)))) for s, b, n in zip(st, base, [*st[1:], base[-1][1]])]
+
+
+def line(text, lang, voice):
+    """The clearest of up to three recordings."""
+    best = None
+    for seed in (1, 2, 3):
+        t = time.time(); a, ended = say(text, lang, voice, seed); c, got = heard(a, text, lang); print(f"take {seed}: {len(a) / SR:.1f} s, clear {c:.2f}, ended {ended}, took {time.time() - t:.0f} s | {got}", flush=True); c -= 0 if ended else .5
+        if best is None or c > best[0]: best = (c, a)
+        if best[0] >= .82: break
+    return best[1], align(best[1], text, lang), best[0]

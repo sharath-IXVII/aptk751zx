@@ -1,4 +1,4 @@
-"""Make a how-it-works film.  python howto/studio.py voice|frames 3/20|join STORY [--fake]
+"""Make a how-it-works film.  python howto/studio.py speak 0/6|voice|frames 3/20|join STORY [--fake]
 voice  -> build/how/timeline.json, voice.wav     frames -> build/how/f/00001.jpg ...     join -> build/how/reel.mp4"""
 import importlib, json, os, re, subprocess, sys, time
 from pathlib import Path
@@ -8,7 +8,7 @@ B = Path("build/how"); FPS, W, H = 30, 1080, 1920
 
 
 LANG = os.environ.get("FILM_LANG", "en")
-TEACHER = {"en": dict(voice="af_heart", speed=1.06), "hi": dict(voice="hf_alpha", speed=1.25)}
+TEACHER = {"en": dict(voice="af_heart", speed=1.06), "hi": "Jahnavi", "te": "Jahnavi", "kn": "Jahnavi"}
 
 
 def script(story):
@@ -25,7 +25,7 @@ def voice(story, fake):
     from script import CH
     CH["voices"]["TEACHER"] = TEACHER["en"]; t = .25; out = []; bits = []
     for i, text, gap, keys in script(story):
-        a, ws = sound.speak("TEACHER", text, fake) if fake or LANG == "en" else indian(text); n = np.flatnonzero(np.abs(a) > .004); a = a[:min(len(a), n[-1] + 2400)]
+        a, ws = sound.speak("TEACHER", text, fake) if fake or LANG == "en" else recorded(i, text); n = np.flatnonzero(np.abs(a) > .004); a = a[:min(len(a), n[-1] + 2400)]
         if len(ws) != len(keys): raise SystemExit(f"{i}: {len(ws)} spoken words, {len(keys)} written words")
         out.append(dict(id=i, t0=t, text=text, words=[(w, round(t + s, 3), round(t + e, 3), *k) for (w, s, e), k in zip(ws, keys)])); bits.append((t, a)); t += len(a) / sound.SR + gap
     v = np.zeros(int((t + .1) * sound.SR))
@@ -33,22 +33,20 @@ def voice(story, fake):
     B.mkdir(parents=True, exist_ok=True); sf.write(B / "voice.wav", v, sound.SR); (B / "timeline.json").write_text(json.dumps(dict(lines=out, dur=round(t + .1, 3)), ensure_ascii=False)); print("voice", LANG, round(t, 1), "s")
 
 
-_k = {}
-def indian(text):
-    """Hindi: the voice tells how long every sound lasts, so word times are exact."""
-    import sound; from kokoro import KPipeline; from scipy.signal import resample_poly
-    c = TEACHER[LANG]
-    if not _k: _k["p"] = KPipeline(lang_code=LANG[0], repo_id="hexgrad/Kokoro-82M")
-    said, dur, audio = "", [], []
-    for r in _k["p"](text.replace("।", "."), voice=c["voice"], speed=c["speed"]):
-        ps = "".join(p for p in r.phonemes if p in _k["p"].model.vocab); d = np.asarray(r.output.pred_dur).ravel() / 40; assert len(d) == len(ps) + 2, "sound lengths"
-        d[1] += d[0]; d[-2] += d[-1]; said += (" " if said else "") + ps; dur += ([0.0] if dur else []) + list(d[1:-1]); audio.append(np.asarray(r.audio))
-    a = resample_poly(np.concatenate(audio), 2, 1); t = np.r_[0, np.cumsum(dur)]; spans, i = [], 0
-    for w in said.split(" "): spans.append((t[i], t[i + len(w)], w)) if re.search(r"\w", w) else None; i += len(w) + 1
-    ws = text.split()
-    if len(spans) != len(ws):   # the speaker joined or split a word: share the time by length
-        print("word times shared:", text, "|", said); n = np.r_[0, np.cumsum([len(w) + 1 for w in ws])]; m = np.interp(n / n[-1] * spans[-1][1], [0, spans[-1][1]], [spans[0][0], spans[-1][1]]); spans = [(m[j], m[j + 1], "") for j in range(len(ws))]
-    return a * (.13 / np.sqrt(np.mean(a[np.abs(a) > .01] ** 2))), [(w, float(s), float(e)) for w, (s, e, _) in zip(ws, spans)]
+TEMPO = 1.08   # a little brisker, like a lively teacher
+
+
+def speak(story, share):
+    """Hindi, Telugu, Kannada: records this machine's share of the lines -> build/how/lines/ID.wav and ID.json"""
+    import soundfile as sf, voices
+    n, of = map(int, share.split("/")); (B / "lines").mkdir(parents=True, exist_ok=True)
+    for i, text, _, _ in script(story)[n::of]: print("==", i, text, flush=True); a, ws, c = voices.line(text, LANG, TEACHER[LANG]); sf.write(B / "lines" / f"{i}.wav", a, voices.SR); (B / "lines" / f"{i}.json").write_text(json.dumps(dict(words=ws, clear=c)))
+
+
+def recorded(i, text):
+    import soundfile as sf; from scipy.signal import resample_poly
+    f = B / "lines" / f"{i}.wav"; subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(f), "-af", f"highpass=f=60,atempo={TEMPO}", "-ar", "48000", str(f.with_suffix(".48.wav"))], check=True); a, _ = sf.read(f.with_suffix(".48.wav"))
+    d = json.loads(f.with_suffix(".json").read_text()); return a * (.13 / np.sqrt(np.mean(a[np.abs(a) > .01 * np.abs(a).max()] ** 2))), [(w, s / TEMPO, e / TEMPO) for w, (s, e) in zip(text.split(), d["words"])]
 
 
 def tl(): return json.loads((B / "timeline.json").read_text())
@@ -117,6 +115,7 @@ def join(story):
 if __name__ == "__main__":
     what, *r = [a for a in sys.argv[1:] if a != "--fake"]; story = importlib.import_module("story_" + r[0])
     if what == "voice": voice(story, "--fake" in sys.argv)
+    elif what == "speak": speak(story, r[1])
     elif what == "frames": frames(story, r[1])
     elif what == "look": frames(story, "0/1", (int(r[2]), int(r[2]) * 16 // 9), [int(float(q) * FPS) for q in r[1].split(",")])
     else: join(story)
