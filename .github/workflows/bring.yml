@@ -1,0 +1,18 @@
+name: Bring results to a preview branch
+# Copies the files of a finished run in this repo to a branch, so they can be reviewed.
+on:
+  workflow_dispatch:
+    inputs:
+      run: {description: "Run number", type: string, required: true}
+      branch: {description: "Preview branch (howto-preview-...)", type: string, required: true}
+permissions: {contents: write, actions: read}
+jobs:
+  bring:
+    runs-on: ubuntu-latest
+    env: {GH_TOKEN: "${{ github.token }}", RUN: "${{ inputs.run }}", OUT: "${{ inputs.branch }}"}
+    steps:
+      - run: |
+          [[ "$OUT" == howto-preview-* && "$RUN" =~ ^[0-9]+$ ]] || exit 1
+          mkdir p && cd p && gh run download "$RUN" --repo "$GITHUB_REPOSITORY"
+          git init -q && git checkout -q -b x && git config user.name bot && git config user.email bot@users.noreply.github.com && git add -A && git commit -qm "Preview"
+          git push -q "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" "x:$OUT"
