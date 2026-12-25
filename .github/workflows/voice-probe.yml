@@ -1,12 +1,12 @@
 name: Voice probe
 on:
   push: {branches: [test/voices]}
-permissions: {contents: read}
+permissions: {contents: write}
 jobs:
   info:
     runs-on: ubuntu-latest
+    env: {GH_TOKEN: "${{ github.token }}"}
     steps:
       - run: |
-          git clone -q --depth 1 https://github.com/MayaResearch/maya2-native m; cd m; find . -name '*.py' | xargs wc -l; cat pyproject.toml | head -60
-          echo "#### CUDA"; grep -rn -i "cuda\|device" --include=*.py maya3 | cut -c1-190 | head -150
-          echo "#### API"; cat maya3/__init__.py | head -60; f=$(grep -rl "class Maya3TTS" maya3); echo $f; head -330 $f
+          git clone -q --depth 1 https://github.com/MayaResearch/maya2-native m; cd m; rm -rf .git; curl -sL https://huggingface.co/Harsha001/Maya2-Native-GGUF/raw/main/README.md > GGUF.md; find . -size +900k -delete
+          git init -q; git checkout -q -b x; git config user.name bot; git config user.email bot@users.noreply.github.com; git add -A; git commit -qm "Source to read"; git push -qf "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}" x:test/voices-src
