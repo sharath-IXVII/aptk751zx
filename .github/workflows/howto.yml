@@ -1,10 +1,12 @@
 name: How it works film
+run-name: "Film ${{ inputs.story }} (${{ inputs.lang }})"
 on:
   workflow_dispatch:
     inputs:
       story: {description: "Story key (howto/story_KEY.py)", type: string, default: "train"}
+      lang: {description: "Language", type: choice, options: [en, hi], default: en}
 permissions: {contents: write, actions: read}
-env: {STORY: "${{ inputs.story }}", GH_TOKEN: "${{ github.token }}"}
+env: {STORY: "${{ inputs.story }}", FILM_LANG: "${{ inputs.lang }}", OUT: "howto-preview-${{ inputs.story }}${{ inputs.lang != 'en' && format('-{0}', inputs.lang) || '' }}", GH_TOKEN: "${{ github.token }}"}
 jobs:
   voice:
     runs-on: ubuntu-latest
@@ -28,7 +30,7 @@ jobs:
         with: {python-version: "3.13"}
       - uses: actions/download-artifact@v4
         with: {name: voice, path: build/how}
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 libice6 && pip install -q bpy==5.3.1 opencv-python-headless pillow OpenEXR numpy
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 libice6 libfribidi0 && pip install -q bpy==5.3.1 opencv-python-headless pillow OpenEXR numpy
       - run: python howto/studio.py frames "$STORY" ${{ matrix.n }}/20 | grep -E 'frame|Error' | awk 'NR%10==1'
         shell: bash -eo pipefail {0}
       - uses: actions/upload-artifact@v4
@@ -53,4 +55,4 @@ jobs:
         run: |
           mkdir -p /tmp/p; cp build/how/timeline.json build/how/voice.wav /tmp/p/; ffmpeg -y -loglevel error -i build/how/reel.mp4 -c:v libx264 -preset slow -crf 23 -maxrate 6M -bufsize 12M -c:a copy /tmp/p/reel.mp4; ls -la /tmp/p
           cd /tmp/p && git init -q && git checkout -q -b x && git config user.name bot && git config user.email bot@users.noreply.github.com && git add -A && git commit -qm "Preview"
-          git push -qf "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}" "x:howto-preview-$STORY"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}" "x:$OUT"

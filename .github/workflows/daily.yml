@@ -1,10 +1,43 @@
 name: Daily video
-# cron-job.org starts this workflow every hour. The old ENT content is retired (copy on the
-# branch archive/old-ent). Nothing is posted until the first Ramayana episode is approved.
+# cron-job.org starts this every hour. It posts the next approved how-it-works film when one is due (12:30 and 19:00 India time).
+# Nothing is posted while "live" is false in state/films.json. (Old ENT content: branch archive/old-ent.)
 on: workflow_dispatch
-permissions: {contents: read}
+permissions: {contents: write}
+concurrency: {group: daily, cancel-in-progress: false}
 jobs:
-  idle:
+  post:
     runs-on: ubuntu-latest
+    timeout-minutes: 55
     steps:
-      - run: echo "ENT is being rebuilt as the Ramayana series. Nothing to post yet."
+      - uses: actions/checkout@v4
+      - id: due
+        run: k=$(python3 howto/post.py due); echo "key=$k" >> "$GITHUB_OUTPUT"; echo "due now - ${k:-nothing}"
+      - if: steps.due.outputs.key != ''
+        run: pip install -q --break-system-packages httpx google-api-python-client google-auth
+      - if: steps.due.outputs.key != ''
+        env:
+          YT_CLIENT_ID: "${{ secrets.YT_CLIENT_ID }}"
+          YT_CLIENT_SECRET: "${{ secrets.YT_CLIENT_SECRET }}"
+          IG_ACCESS_TOKEN: "${{ secrets.IG_ACCESS_TOKEN }}"
+          YT_REFRESH_TOKEN: "${{ secrets.YT_REFRESH_TOKEN }}"
+          YT_REFRESH_TOKEN_HI: "${{ secrets.YT_REFRESH_TOKEN_HI }}"
+          YT_REFRESH_TOKEN_TE: "${{ secrets.YT_REFRESH_TOKEN_TE }}"
+          YT_REFRESH_TOKEN_KN: "${{ secrets.YT_REFRESH_TOKEN_KN }}"
+          IG_USER_ID: "${{ secrets.IG_USER_ID }}"
+          IG_USER_ID_HI: "${{ secrets.IG_USER_ID_HI }}"
+          IG_USER_ID_TE: "${{ secrets.IG_USER_ID_TE }}"
+          IG_USER_ID_KN: "${{ secrets.IG_USER_ID_KN }}"
+          META_PAGE_ID: "${{ secrets.META_PAGE_ID }}"
+          META_PAGE_ID_HI: "${{ secrets.META_PAGE_ID_HI }}"
+          META_PAGE_ID_TE: "${{ secrets.META_PAGE_ID_TE }}"
+          META_PAGE_ID_KN: "${{ secrets.META_PAGE_ID_KN }}"
+          META_PAGE_TOKEN: "${{ secrets.META_PAGE_TOKEN }}"
+          META_PAGE_TOKEN_HI: "${{ secrets.META_PAGE_TOKEN_HI }}"
+          META_PAGE_TOKEN_TE: "${{ secrets.META_PAGE_TOKEN_TE }}"
+          META_PAGE_TOKEN_KN: "${{ secrets.META_PAGE_TOKEN_KN }}"
+        run: python3 howto/post.py post
+      - if: always() && steps.due.outputs.key != ''
+        name: Remember what was posted
+        run: |
+          git config user.name bot; git config user.email bot@users.noreply.github.com; git add state/films.json
+          git diff --cached --quiet || { git commit -qm "Posted ${{ steps.due.outputs.key }}"; for i in 1 2 3 4; do git pull -q --rebase && git push -q && exit 0; sleep 5; done; exit 1; }

@@ -180,7 +180,7 @@ class Movie:
     def w(self, id, word=None, n=0):
         l = self.tl[id]
         if word is None: return l["t0"]
-        hit = [x for x in l["words"] if x[0].strip(".,!?").lower() == word]; return hit[n][1]
+        hit = [x for x in l["words"] if x[3] == word]; return hit[n][1]
 
     def motion(self):
         """Speed of the train, added up once so distance and wheels always agree."""

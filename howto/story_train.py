@@ -26,7 +26,7 @@ MODEL = "train"
 def sounds(tl):
     import effects as e
     L = {l["id"]: l for l in tl["lines"]}
-    def w(i, x=None, n=0): return L[i]["t0"] if x is None else [q for q in L[i]["words"] if q[0].strip(".,!?").lower() == x][n][1]
+    def w(i, x=None, n=0): return L[i]["t0"] if x is None else [q for q in L[i]["words"] if q[3] == x][n][1]
     s = [(.13, e.clank(), .8), (.43, e.clank(), .8), (w("box", "wheels") + .33, e.thud(), 1.1), (w("box", "ready"), e.ding(), .8), (w("curve") - .1, e.whoosh(.8), .8), (w("cone", "sloped"), e.pop(), 1), (w("cone", "paper"), e.pop(), .8), (w("cone", "slides"), e.grind(.8), .5),
          (w("cone2"), e.roll(w("motor") - w("cone2")), .8), (w("cone2", "fat"), e.pop(), 1), (w("cone2", "thin"), e.pop(), 1), (w("cone2", "itself"), e.ding(), .7), (w("motor") - .2, e.whoosh(.8), .8), (w("motor", "motor") - .1, e.pop(), 1), (w("motor", "motor"), e.thud(), .6),
          (w("coil", "electricity"), e.zap(), 1), (w("coil", "electricity") + .4, e.hum(w("gear") - w("coil", "electricity") + .2, 90, 210), .9), (w("coil", "spins"), e.ding(), .7), (w("gear", "hang") + .1, e.whoosh(.7), .9), (w("gear", "hang") + .85, e.clank(), 1), (w("gear", "fast"), e.hum(2.2, 300, 520), .7), (w("gear", "small"), e.pop(), 1), (w("gear", "big"), e.pop(), 1), (w("gear", "big") + .1, e.clank(), .7), (w("gear2"), e.hum(w("wire") - w("gear2") - .2, 120, 130), .8), (w("gear2", "stronger"), e.ding(), .7),
