@@ -83,7 +83,7 @@ def align(a, text, lang):
     """Word times: the pauses give the frame; the listening program may move a word by up to 0.35 s."""
     base = by_pauses(a, text); ws = text.split(); far = 0
     try:
-        got = [w for s in _listener().align(_k16(a), text, language=lang, fp16=False, verbose=None).segments for w in s.words]; txt = "".join(w.word.replace(" ", "") for w in got)
+        got = [w for s in _listener().align(_k16(a), text, language=lang, verbose=None).segments for w in s.words]; txt = "".join(w.word.replace(" ", "") for w in got)
         if txt != "".join(ws): raise ValueError("other words")
         c = np.r_[0, np.cumsum([len(w.word.replace(" ", "")) for w in got])]; start = np.interp(np.r_[0, np.cumsum([len(w) for w in ws])][:-1], c, [w.start for w in got] + [got[-1].end])
         keep = [abs(s - b[0]) <= .35 for s, b in zip(start, base)]; far = keep.count(False); st = [float(s) if k else b[0] for s, b, k in zip(start, base, keep)]
