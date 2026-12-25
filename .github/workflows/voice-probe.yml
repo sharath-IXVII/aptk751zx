@@ -1,0 +1,12 @@
+name: Voice probe
+on:
+  push: {branches: [test/voices]}
+permissions: {contents: read}
+jobs:
+  info:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          R=https://huggingface.co/maya-research/maya2-native/raw/main
+          for f in AGENT_GUIDE.md voices/voices.json maya3_config.json README.md; do echo "######## $f"; curl -sL $R/$f | cut -c1-900 | head -330; done
+          echo "######## gguf"; curl -sL https://huggingface.co/Harsha001/Maya2-Native-GGUF/raw/main/README.md | head -120
