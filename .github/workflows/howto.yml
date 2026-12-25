@@ -1,0 +1,56 @@
+name: How it works film
+on:
+  workflow_dispatch:
+    inputs:
+      story: {description: "Story key (howto/story_KEY.py)", type: string, default: "train"}
+permissions: {contents: write, actions: read}
+env: {STORY: "${{ inputs.story }}", GH_TOKEN: "${{ github.token }}"}
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11", cache: pip, cache-dependency-path: ramayana/requirements.txt}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg && pip install -q -r ramayana/requirements.txt
+      - run: python howto/studio.py voice "$STORY"
+      - uses: actions/upload-artifact@v4
+        with: {name: voice, path: build/how, retention-days: 5}
+  frames:
+    needs: voice
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy: {fail-fast: false, max-parallel: 20, matrix: {n: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - uses: actions/download-artifact@v4
+        with: {name: voice, path: build/how}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 libice6 && pip install -q bpy==5.3.1 opencv-python-headless pillow OpenEXR numpy
+      - run: python howto/studio.py frames "$STORY" ${{ matrix.n }}/20 | grep -E 'frame|Error' | awk 'NR%10==1'
+        shell: bash -eo pipefail {0}
+      - uses: actions/upload-artifact@v4
+        with: {name: "f-${{ matrix.n }}", path: build/how/f, retention-days: 2, compression-level: 0}
+  join:
+    needs: frames
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - uses: actions/download-artifact@v4
+        with: {name: voice, path: build/how}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "f-*", path: build/how/f, merge-multiple: true}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q numpy scipy soundfile
+      - run: python howto/studio.py join "$STORY"
+      - uses: actions/upload-artifact@v4
+        with: {name: film, path: "build/how/reel.mp4\nbuild/how/*.wav\nbuild/how/timeline.json", retention-days: 14}
+      - name: Preview branch
+        run: |
+          mkdir -p /tmp/p; cp build/how/timeline.json build/how/voice.wav /tmp/p/; ffmpeg -y -loglevel error -i build/how/reel.mp4 -c:v libx264 -preset slow -crf 23 -maxrate 6M -bufsize 12M -c:a copy /tmp/p/reel.mp4; ls -la /tmp/p
+          cd /tmp/p && git init -q && git checkout -q -b x && git config user.name bot && git config user.email bot@users.noreply.github.com && git add -A && git commit -qm "Preview"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}" "x:howto-preview-$STORY"
