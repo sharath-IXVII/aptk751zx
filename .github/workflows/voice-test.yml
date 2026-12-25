@@ -1,0 +1,29 @@
+name: Voice samples
+on:
+  workflow_dispatch:
+    inputs:
+      lang: {description: "Language", type: choice, options: [hi, te, kn]}
+      voices: {description: "Voices, as a list", type: string, default: '["Malini","Jahnavi","Siddhant"]'}
+permissions: {contents: read}
+jobs:
+  say:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy: {fail-fast: false, matrix: {voice: "${{ fromJSON(inputs.voices) }}"}}
+    env: {L: "${{ inputs.lang }}", V: "${{ matrix.voice }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          git clone -q --depth 1 https://github.com/MayaResearch/maya2-native /tmp/voice-src
+          pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "transformers==5.6.2" "tokenizers>=0.22,<0.23" speechbrain==1.1.2 "huggingface_hub>=1.0" safetensors pyyaml scipy soundfile numpy
+      - run: |
+          mkdir out; python - <<'P'
+          import os, re, sys, time; sys.path.insert(0, 'howto'); import voices as V, soundfile as sf; from words_train import WORDS
+          l, v = os.environ['L'], os.environ['V']; text = ' '.join(re.sub(r'\|\w+|\*', '', WORDS[l][k]) for k in ('motor', 'gear2'))
+          t = time.time(); a, ok = V.say(text, l, v); sf.write(f'out/{l}_{v}.wav', a, 24000); print(l, v, 'audio', round(len(a) / 24000, 1), 's took', round(time.time() - t), 's ended', ok, flush=True)
+          P
+      - uses: actions/upload-artifact@v4
+        with: {name: "${{ inputs.lang }}-${{ matrix.voice }}", path: out, retention-days: 5}
