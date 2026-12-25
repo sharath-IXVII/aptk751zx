@@ -91,11 +91,50 @@ def align(a, text, lang):
     st = np.maximum.accumulate(st); print(f"words {len(ws)}, moved back to the pauses: {far}"); return [(float(s), float(max(s + .06, min(b[1], n)))) for s, b, n in zip(st, base, [*st[1:], base[-1][1]])]
 
 
-def line(text, lang, voice):
-    """The clearest of up to three recordings."""
+def lively(a):
+    """(pitch in Hz, how much it goes up and down in semitones). A flat reading is about 2 to 3."""
+    f = []
+    for i in range(0, len(a) - 1200, 240):
+        x = a[i:i + 1200] * np.hanning(1200)
+        if np.abs(x).max() < .03: continue
+        c = np.fft.irfft(np.abs(np.fft.rfft(x, 4096)) ** 2); lo, hi = SR // 400, SR // 75; k = lo + int(c[lo:hi].argmax())
+        if c[k] > .45 * c[0]: f.append(SR / k)
+    s = 12 * np.log2(np.array(f) / np.median(f)); s = s[np.abs(s) < 11]; return round(float(np.median(f))), round(float(s.std()), 2)
+
+
+def silences(a, least):
+    e = np.sqrt(np.convolve(a ** 2, np.ones(480) / 480, "same")); d = np.diff(np.r_[0, (e < .05 * np.percentile(e, 90)).astype(int), 0]); return [(int(s), int(t)) for s, t in zip(np.flatnonzero(d == 1), np.flatnonzero(d == -1)) if t - s > least * SR]
+
+
+def tighten(a, most=.45):
+    """No pause inside longer than `most` seconds; no silence before and after."""
+    keep = np.ones(len(a), bool)
+    for s, t in silences(a, .1):
+        if s == 0: keep[:max(0, t - 960)] = False
+        elif t >= len(a): keep[s + 2400:] = False
+        elif t - s > most * SR: m = int(most * SR / 2); keep[s + m:t - m] = False
+    return a[keep]
+
+
+def halves(a, ws, first, second, lang):
+    """Two lines said in one breath -> two recordings. Every likely pause is tried; the cut where both halves are understood best wins."""
+    k = len(first.split()); x = (ws[k - 1][1] + ws[k][0]) / 2; q = [(t - s - 6000 * abs((s + t) / 2 / SR - x), (s + t) // 2) for s, t in silences(a, .05) if abs((s + t) / 2 / SR - x) < 2.5]; best = None
+    for _, c in sorted(q, reverse=True)[:4] or [(0, int(x * SR))]:
+        l, r = heard(a[:c], first, lang)[0], heard(a[c:], second, lang)[0]; print(f"cut at {c / SR:.2f}: {l:.2f} {r:.2f}", flush=True)
+        if best is None or l + r > best[0] + .01: best = (l + r, c)
+    return a[:best[1]], a[best[1]:]
+
+
+def extra(got, text):
+    """How many letters were said after the text was finished."""
+    import difflib; g, t = _bare(got), _bare(text); m = [b for b in difflib.SequenceMatcher(None, g, t, autojunk=False).get_matching_blocks() if b.size > 1]; return max(0, len(g) - (m[-1].a + m[-1].size) - (len(t) - (m[-1].b + m[-1].size))) if m else 99
+
+
+def line(text, lang, voice, feel=None):
+    """The best of three recordings: clear, complete, nothing added, lively. `feel` is the text with [curious] and so on."""
     best = None
     for seed in (1, 2, 3):
-        t = time.time(); a, ended = say(text, lang, voice, seed); c, got = heard(a, text, lang); print(f"take {seed}: {len(a) / SR:.1f} s, clear {c:.2f}, ended {ended}, took {time.time() - t:.0f} s | {got}", flush=True); c -= 0 if ended else .5
-        if best is None or c > best[0]: best = (c, a)
-        if best[0] >= .82: break
-    return best[1], align(best[1], text, lang), best[0]
+        t = time.time(); a, ended = say(feel or text, lang, voice, seed); a = tighten(a); c, got = heard(a, text, lang); more, (hz, up) = extra(got, text), lively(a / np.abs(a).max()); score = c - (0 if ended else .5) - (.15 if more > 4 else 0) + .025 * min(up, 5)
+        print(f"take {seed}: {len(a) / SR:.1f} s, clear {c:.2f}, ended {ended}, added {more}, pitch {hz}, lively {up}, score {score:.3f}, took {time.time() - t:.0f} s | {got}", flush=True)
+        if best is None or score > best[0]: best = (score, a, c)
+    return best[1], best[2]

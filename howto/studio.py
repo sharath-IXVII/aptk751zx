@@ -8,7 +8,7 @@ B = Path("build/how"); FPS, W, H = 30, 1080, 1920
 
 
 LANG = os.environ.get("FILM_LANG", "en")
-TEACHER = {"en": dict(voice="af_heart", speed=1.06), "hi": "Jahnavi", "te": "Jahnavi", "kn": "Jahnavi"}
+TEACHER = {"en": dict(voice="af_heart", speed=1.06), "hi": "Ritvik", "te": "Siddhant", "kn": "Siddhant"}
 
 
 def script(story):
@@ -16,7 +16,7 @@ def script(story):
     if LANG == "en": return [(i, t, gap, [((k := w.strip(".,?!").lower()), k in story.YELLOW) for w in t.split()]) for i, t, gap in story.LINES]
     tr = importlib.import_module("words_" + story.__name__[6:]).WORDS[LANG]; out = []
     for i, _, gap in story.LINES:
-        ws = [(w.split("|")[0].lstrip("*"), w.split("|")[1] if "|" in w else "", w[0] == "*") for w in tr[i].split()]; out.append((i, " ".join(w[0] for w in ws), gap, [w[1:] for w in ws]))
+        ws = [(w.split("|")[0].lstrip("*"), w.split("|")[1] if "|" in w else "", w[0] == "*") for w in tr[i].split() if w[0] != "["]; out.append((i, " ".join(w[0] for w in ws), gap, [w[1:] for w in ws]))
     return out
 
 
@@ -33,20 +33,25 @@ def voice(story, fake):
     B.mkdir(parents=True, exist_ok=True); sf.write(B / "voice.wav", v, sound.SR); (B / "timeline.json").write_text(json.dumps(dict(lines=out, dur=round(t + .1, 3)), ensure_ascii=False)); print("voice", LANG, round(t, 1), "s")
 
 
-TEMPO = 1.08   # a little brisker, like a lively teacher
+TEMPO = {"hi": 1.08, "te": 1.16, "kn": 1.16}   # feeling makes the voice slower; this brings back a lively talking speed
 
 
 def speak(story, share):
-    """Hindi, Telugu, Kannada: records this machine's share of the lines -> build/how/lines/ID.wav and ID.json"""
+    """Hindi, Telugu, Kannada: records this machine's share -> build/how/lines/ID.wav and ID.json. Lines that belong together are said in one breath."""
     import soundfile as sf, voices
-    n, of = map(int, share.split("/")); (B / "lines").mkdir(parents=True, exist_ok=True)
-    for i, text, _, _ in script(story)[n::of]: print("==", i, text, flush=True); a, ws, c = voices.line(text, LANG, TEACHER[LANG]); sf.write(B / "lines" / f"{i}.wav", a, voices.SR); (B / "lines" / f"{i}.json").write_text(json.dumps(dict(words=ws, clear=c)))
+    tr = importlib.import_module("words_" + story.__name__[6:]).WORDS[LANG]; n, of = map(int, share.split("/")); (B / "lines").mkdir(parents=True, exist_ok=True); groups = [[]]
+    for x in script(story):
+        if len(groups[-1]) == 2 or (groups[-1] and groups[-1][-1][2] > .3): groups.append([])
+        groups[-1].append(x)
+    for g in groups[n::of]:
+        feel = " ".join(w.split("|")[0].lstrip("*") for x in g for w in tr[x[0]].split()); text = " ".join(x[1] for x in g); print("==", *[x[0] for x in g], text, flush=True); a, c = voices.line(text, LANG, TEACHER[LANG], feel)
+        for x, p in zip(g, voices.halves(a, voices.align(a, text, LANG), g[0][1], g[1][1], LANG) if len(g) == 2 else [a]): p = voices.tighten(p); sf.write(B / "lines" / f"{x[0]}.wav", p, voices.SR); (B / "lines" / f"{x[0]}.json").write_text(json.dumps(dict(words=voices.align(p, x[1], LANG), clear=c)))
 
 
 def recorded(i, text):
     import soundfile as sf; from scipy.signal import resample_poly
-    f = B / "lines" / f"{i}.wav"; subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(f), "-af", f"highpass=f=60,atempo={TEMPO}", "-ar", "48000", str(f.with_suffix(".48.wav"))], check=True); a, _ = sf.read(f.with_suffix(".48.wav"))
-    d = json.loads(f.with_suffix(".json").read_text()); return a * (.13 / np.sqrt(np.mean(a[np.abs(a) > .01 * np.abs(a).max()] ** 2))), [(w, s / TEMPO, e / TEMPO) for w, (s, e) in zip(text.split(), d["words"])]
+    f = B / "lines" / f"{i}.wav"; subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(f), "-af", f"highpass=f=60,atempo={TEMPO[LANG]}", "-ar", "48000", str(f.with_suffix(".48.wav"))], check=True); a, _ = sf.read(f.with_suffix(".48.wav"))
+    d = json.loads(f.with_suffix(".json").read_text()); return a * (.13 / np.sqrt(np.mean(a[np.abs(a) > .01 * np.abs(a).max()] ** 2))), [(w, s / TEMPO[LANG], e / TEMPO[LANG]) for w, (s, e) in zip(text.split(), d["words"])]
 
 
 def tl(): return json.loads((B / "timeline.json").read_text())
