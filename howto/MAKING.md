@@ -20,3 +20,7 @@ Two topics a day, each in English, Hindi, Telugu and Kannada, all on the GetYr E
 
 ## Posting
 `daily.yml` starts every hour from cron-job.org and runs `post.py`. Each language has its own two times a day; the next approved film of that language goes up, and `state/films.json` records what was posted, so nothing goes up twice. A film that was only partly posted is tried again, four times at most. If a language ever gets its own channel, add the same keys with `_HI`, `_TE` or `_KN` as GitHub secrets.
+
+## Long films (16:9, English first)
+`long_KEY.py` lists chapters: a short film with extra lines, a zoom and extra camera places, or a film of its own (`wheels`, `carintro`). `long.py` does everything (voice, check, look, frames, join), `long.yml` renders it. The result goes to the branch `long-preview-KEY` (`preview.mp4`, and the full film in parts: `cat film.mp4.* > film.mp4`).
+Owner's rule: a long film stays private on YouTube until the owner has watched it.
