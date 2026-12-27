@@ -124,7 +124,7 @@ def build():
     q = S["again"] = Part(None, (0, -.4, .1)); q.add(lathe([(.36, 0), (.44, 0), (.44, 1.06), (.36, 1.06), (.36, 0)], "z", 40), S["tubemat"]); q.add(ringm(.50, .44, .07, "z", 40, at=(0, 0, .06)), iron); q.add(ringm(.50, .44, .07, "z", 40, at=(0, 0, 1.0)), iron)
     def pool(n, bm, m, sm=True, ink=False): me = bpy.data.meshes.new("d"); bm.to_mesh(me); bm.free(); sm and me.shade_smooth(); me.materials.append(m); return [put("d", me, idx=None if ink else 0) for _ in range(n)]
     S["puff"] = pool(60, _cloud(), mat("#fff3dc"), ink=True); S["smoke"] = pool(90, _cloud(), mat("#8d8790"), ink=True); S["air"] = pool(120, ball(.024, sub=2), mat("#8fe3ff", glow=1.05)); S["fuel"] = pool(60, ball(.027, sub=2), mat("#ff9a2e", glow=1.05))
-    S["f1"], S["f2"], S["f3"] = pool(80, ball(.1, sub=2), mat("#ff6a1f", glow=1.1)), pool(80, ball(.1, sub=2), mat("#ffb02e", glow=1.15)), pool(40, ball(.1, sub=2), mat("#fff2a8", glow=1.2))
+    S["f1"], S["f2"], S["f3"] = pool(80, ball(.1, sub=3), mat("#ff6a1f", glow=1.1)), pool(80, ball(.1, sub=3), mat("#ffb02e", glow=1.15)), pool(40, ball(.1, sub=3), mat("#fff2a8", glow=1.2))
     S["spark"] = pool(40, box(.11, .012, .012, 0), mat("#fff6b0", glow=1.2), False); S["wind"] = pool(26, ball(.5, sq=(1, .035, .035), sub=2), mat("#e6fbff", glow=1)); S["cool"] = pool(40, ball(.045, sub=2), mat("#59c8ff", glow=1.1)); S["warm"] = pool(40, ball(.045, sub=2), mat("#ff5b3a", glow=1.1)); return S
 
 
@@ -189,7 +189,7 @@ class Movie:
             def fire(k):   # burning gas fills the space above the piston
                 n = 70 if i == 0 or t < T4 else 34
                 for j in range(n):
-                    u, v, s = r.random(), r.random(), r.random(); g = min(1, k * 5); mid = Vector((C.x, C.y - .05, roof - .06)); p = mid.lerp(inside(u, v, s), g); size = (1.0 + 1.3 * r.random()) * (1 - k) ** .5 * (.75 + .25 * math.sin(t * 40 + j)) * min(1, .45 + room); (f3 if j % 5 == 0 else f2 if j % 2 else f1).append((p, max(.02, size), (0, 0, 0)))
+                    u, v, s = r.random(), r.random(), r.random(); g = min(1, k * 5); mid = Vector((C.x, C.y - .05, roof - .06)); p = mid.lerp(inside(.18 + .64 * u, v, s), g); size = (1.0 + 1.3 * r.random()) * (1 - k) ** .5 * (.75 + .25 * math.sin(t * 40 + j)) * min(1, .45 + room); (f3 if j % 5 == 0 else f2 if j % 2 else f1).append((p, max(.02, size), (0, 0, 0)))
             def flash(t9):
                 if t9 - .02 < t < t9 + .28:
                     q9 = random.Random(int(t * 24))
