@@ -86,10 +86,10 @@
      },
      "started": "2026-12-27T20:34+05:30",
      "tries": 1,
-     "busy": "2026-12-27T21:32+05:30",
      "fb_state": {
       "fb": "2377077373082717"
-     }
+     },
+     "done": true
     },
     "te": {
      "url": "https://raw.githubusercontent.com/sharath-ixvii/aptk751zx/film-engine-te/reel.mp4",
