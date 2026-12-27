@@ -45,8 +45,18 @@ def youtube(path, lang, meta):
     return a["id"]
 
 
+def ig_copy(path):
+    """The copy Instagram accepts: H.264 level 4.1, normal video colours (the films use full range), index at the front."""
+    import subprocess
+    out = path.with_name(path.stem + "-ig.mp4")
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(path), "-vf", "scale=1080:1920:in_range=pc:out_range=tv,setsar=1,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-profile:v", "high", "-level", "4.1", "-crf", "20", "-g", "60", "-bf", "2",
+        "-maxrate", "8M", "-bufsize", "16M", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-r", "30", "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "128k", "-movflags", "+faststart", str(out)], check=True)
+    return out
+
+
 def instagram(path, lang, meta):
     import httpx
+    path = ig_copy(path)
     ig, tok = key("IG_USER_ID", lang), os.environ["IG_ACCESS_TOKEN"].strip(); g = "https://graph.facebook.com/v21.0" if tok.startswith("EAA") else "https://graph.instagram.com/v21.0"
     def ok(r, step):
         if r.status_code >= 400: raise RuntimeError(f"Instagram {step}: {r.status_code} {r.text[:300]}".replace(tok, "***"))

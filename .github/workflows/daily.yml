@@ -13,7 +13,7 @@ jobs:
       - id: due
         run: k=$(python3 howto/post.py due); echo "key=$k" >> "$GITHUB_OUTPUT"; echo "due now - ${k:-nothing}"
       - if: steps.due.outputs.key != ''
-        run: pip install -q --break-system-packages httpx google-api-python-client google-auth
+        run: pip install -q --break-system-packages httpx google-api-python-client google-auth; command -v ffmpeg >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg >/dev/null; }
       - if: steps.due.outputs.key != ''
         env:
           YT_CLIENT_ID: "${{ secrets.YT_CLIENT_ID }}"
