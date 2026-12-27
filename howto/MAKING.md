@@ -1,6 +1,6 @@
 # How the films are made
 
-Two topics a day (12:30 and 19:00 India time), each in English, Hindi, Telugu and Kannada. Order: `calendar.md`.
+Two topics a day, each in English, Hindi, Telugu and Kannada, all on the GetYr ENT accounts. India time: Telugu 8:30 and 16:30, Kannada 10:30 and 18:30, Hindi 12:30 and 20:30, English 14:30 and 22:30 (`SLOTS` in `post.py`). Order: `calendar.md`.
 
 ## Rules from the owner
 - Explain like a friendly human teacher: easy, detailed, 2 to 3 real-world examples. Correct physics.
@@ -18,4 +18,4 @@ Two topics a day (12:30 and 19:00 India time), each in English, Hindi, Telugu an
 6. `tools/approve.sh KEY LANG`, commit and push `state/films.json`.
 
 ## Posting
-`daily.yml` starts every hour from cron-job.org and runs `post.py`. It posts the next approved topic of `state/films.json` when a slot is due and writes down what was posted, so nothing goes up twice. A language is posted once its keys exist as GitHub secrets: `YT_REFRESH_TOKEN_HI`, `IG_USER_ID_HI`, `META_PAGE_ID_HI`, `META_PAGE_TOKEN_HI` (also `_TE`, `_KN`). English uses the names without an ending.
+`daily.yml` starts every hour from cron-job.org and runs `post.py`. Each language has its own two times a day; the next approved film of that language goes up, and `state/films.json` records what was posted, so nothing goes up twice. A film that was only partly posted is tried again, four times at most. If a language ever gets its own channel, add the same keys with `_HI`, `_TE` or `_KN` as GitHub secrets.

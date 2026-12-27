@@ -1,5 +1,5 @@
 name: Daily video
-# cron-job.org starts this every hour. It posts the next approved how-it-works film when one is due (12:30 and 19:00 India time).
+# cron-job.org starts this every hour. It posts the next approved how-it-works film, each language at its own times (SLOTS in howto/post.py).
 # Nothing is posted while "live" is false in state/films.json. (Old ENT content: branch archive/old-ent.)
 on: workflow_dispatch
 permissions: {contents: write}

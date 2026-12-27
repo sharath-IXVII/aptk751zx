@@ -2,7 +2,7 @@
 
 Each film is made in English, Hindi, Telugu and Kannada. Order and topics can change at any time.
 
-| Day | 12:30 | 19:00 |
+| Day | Topic 1 | Topic 2 |
 |---|---|---|
 | 1 | train | car engine |
 | 2 | ceiling fan | gearbox |

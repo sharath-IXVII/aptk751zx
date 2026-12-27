@@ -1,30 +1,38 @@
-"""Posts two topics a day, each in every language that has its own channel, to YouTube, Instagram and Facebook.
-python howto/post.py due      -> prints the topic that is due now (nothing if none); needs no keys
-python howto/post.py post     -> posts it        python howto/post.py plan -> shows what would be posted
+"""Posts two topics a day in four languages, all on the GetYr ENT accounts (YouTube, Instagram, Facebook), each language at its own time.
+python howto/post.py due      -> prints the film and language that is due now (nothing if none); needs no keys
+python howto/post.py post     -> posts it        python howto/post.py plan -> shows the day's times and what is waiting
 
-state/films.json: {"live": false, "films": [{"key": "train", "languages": {"en": {"url": "...", "approved": true, "posted": {}}}}]}
-Only a film with approved: true is posted, and nothing at all while "live" is false.
-Keys (GitHub secrets): English uses YT_REFRESH_TOKEN, IG_USER_ID, META_PAGE_ID, META_PAGE_TOKEN; the others use the same names with _HI, _TE, _KN."""
+state/films.json: {"live": true, "films": [{"key": "train", "languages": {"en": {"url": "...", "approved": true, "posted": {}}}}]}
+Only a film with approved: true is posted, one per run, and nothing at all while "live" is false.
+Keys (GitHub secrets): YT_REFRESH_TOKEN, IG_USER_ID, META_PAGE_ID, META_PAGE_TOKEN. The same names with _HI, _TE, _KN move that language to its own channel."""
 import datetime as dt, importlib, json, os, re, subprocess, sys, time
 from pathlib import Path
 ROOT = Path(__file__).parent.parent; sys.path[:0] = [str(ROOT), str(ROOT / "howto")]
-STATE = ROOT / "state/films.json"; IST = dt.timezone(dt.timedelta(hours=5, minutes=30)); SLOTS = [dt.time(12, 30), dt.time(19, 0)]; PLACES = ("yt", "ig", "fb")
+STATE = ROOT / "state/films.json"; IST = dt.timezone(dt.timedelta(hours=5, minutes=30)); SLOTS = [(dt.time(h, 30), l) for h, l in ((8, "te"), (10, "kn"), (12, "hi"), (14, "en"), (16, "te"), (18, "kn"), (20, "hi"), (22, "en"))]; PLACES = ("yt", "ig", "fb")
 load = lambda: json.loads(STATE.read_text())
-key = lambda name, lang: (os.getenv(name if lang == "en" else f"{name}_{lang.upper()}") or "").strip()
+key = lambda name, lang: (os.getenv(f"{name}_{lang.upper()}") or os.getenv(name) or "").strip()   # a language uses the ENT accounts until it has its own
 
 
 def save(s): STATE.write_text(json.dumps(s, indent=1, ensure_ascii=False) + "\n")
 
 
+def started(f, lang): return f["languages"][lang].get("started") or (f.get("started", "") if lang == "en" else "")
+def finished(f, lang): r = f["languages"][lang]; return r.get("done") or all(p in r.get("posted", {}) for p in PLACES)
+
+
 def due(s, now=None):
-    """The film for the latest slot of today that has not been used. A film that was only partly posted is finished first."""
+    """(film, language) for a slot of today that has not been used, or None. A film that was only partly posted is finished first."""
     if not s.get("live"): return None
-    now = (now or dt.datetime.now(dt.timezone.utc)).astimezone(IST); past = [t for t in SLOTS if now.time() >= t]
+    now = (now or dt.datetime.now(dt.timezone.utc)).astimezone(IST); ok = lambda f, l: f["languages"].get(l, {}).get("approved") and not finished(f, l)
     for f in s["films"]:
-        if f.get("started") and not f.get("done") and f.get("tries", 0) < 4: return f
-    used = [f for f in s["films"] if f.get("started", "")[:10] == now.date().isoformat()]
-    if len(used) >= len(past): return None
-    return next((f for f in s["films"] if not f.get("started") and any(l.get("approved") for l in f["languages"].values())), None)
+        for l in f["languages"]:
+            if ok(f, l) and started(f, l) and f["languages"][l].get("tries", 0) < 4: return f, l
+    for t, l in SLOTS:   # a time stays open for four hours, in case the machines were busy; after that it is skipped, so posts never bunch up
+        t0 = dt.datetime.combine(now.date(), t, IST)
+        if t0 <= now < t0 + dt.timedelta(hours=4) and not any(l in f["languages"] and started(f, l) and dt.datetime.fromisoformat(started(f, l)) >= t0 for f in s["films"]):
+            for f in s["films"]:
+                if ok(f, l) and not started(f, l): return f, l
+    return None
 
 
 def youtube(path, lang, meta):
@@ -71,24 +79,21 @@ def has(place, lang): return bool({"yt": key("YT_REFRESH_TOKEN", lang), "ig": ke
 
 
 def post(s):
-    f = due(s)
-    if not f: print("nothing is due"); return 0
+    d = due(s)
+    if not d: print("nothing is due"); return 0
     import httpx
-    keep = lambda: save(s); f.setdefault("started", dt.datetime.now(IST).isoformat(timespec="minutes")); f["tries"] = f.get("tries", 0) + 1; keep(); meta = importlib.import_module("words_" + f["key"]).META; bad = 0
-    for lang, r in f["languages"].items():
-        if not r.get("approved"): continue
-        done = r.setdefault("posted", {}); todo = [p for p in PLACES if p not in done and has(p, lang)]; [print(f"{lang} {p}: no channel connected") for p in PLACES if p not in done and not has(p, lang)]
-        if not todo: continue
-        path = Path(f"/tmp/{f['key']}-{lang}.mp4"); x = httpx.get(r["url"], follow_redirects=True, timeout=300); x.raise_for_status(); path.write_bytes(x.content)
-        for p in todo:
-            try: done[p] = facebook(path, lang, meta[lang], r, keep) if p == "fb" else {"yt": youtube, "ig": instagram}[p](path, lang, meta[lang]); keep(); print(f"{lang} {p}: posted", done[p])
-            except Exception as e: bad += 1; print(f"{lang} {p}: failed:", str(e)[:400])
-    if not bad: f["done"] = True
+    f, lang = d; r = f["languages"][lang]; keep = lambda: save(s); r["started"] = started(f, lang) or dt.datetime.now(IST).isoformat(timespec="minutes"); r["tries"] = r.get("tries", 0) + 1; keep(); meta = importlib.import_module("words_" + f["key"]).META[lang]; bad = 0
+    done = r.setdefault("posted", {}); todo = [p for p in PLACES if p not in done and has(p, lang)]; path = Path(f"/tmp/{f['key']}-{lang}.mp4"); x = httpx.get(r["url"], follow_redirects=True, timeout=300); x.raise_for_status(); path.write_bytes(x.content)
+    for p in todo:
+        try: done[p] = facebook(path, lang, meta, r, keep) if p == "fb" else {"yt": youtube, "ig": instagram}[p](path, lang, meta); keep(); print(f"{f['key']} {lang} {p}: posted", done[p])
+        except Exception as e: bad += 1; print(f"{f['key']} {lang} {p}: failed:", str(e)[:400])
+    if not bad: r["done"] = True
     keep(); return bad
 
 
 if __name__ == "__main__":
     s = load(); what = sys.argv[1]
-    if what == "due": print((due(s) or {}).get("key", ""))
-    elif what == "plan": f = due({**s, "live": True}, dt.datetime.now(IST).replace(hour=23)); print("next:", f and f["key"], {l: [p for p in PLACES if has(p, l)] for l in ("en", "hi", "te", "kn")})
-    else: sys.exit(bool(post(s)))
+    if what == "due": d = due(s); print(f"{d[0]['key']} {d[1]}" if d else "")
+    elif what == "plan":
+        for t, l in SLOTS: print(f"{t:%H:%M}", l, "| waiting:", ", ".join(f["key"] for f in s["films"] if f["languages"].get(l, {}).get("approved") and not started(f, l) and not finished(f, l)) or "nothing")
+    else: sys.exit(1 if post(s) else 0)
