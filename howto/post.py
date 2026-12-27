@@ -45,24 +45,14 @@ def youtube(path, lang, meta):
     return a["id"]
 
 
-def ig_copy(path):
-    """The copy Instagram accepts: H.264 level 4.1, normal video colours (the films use full range), index at the front."""
-    import subprocess
-    out = path.with_name(path.stem + "-ig.mp4")
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(path), "-vf", "scale=1080:1920:in_range=pc:out_range=tv,setsar=1,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-profile:v", "high", "-level", "4.1", "-crf", "20", "-g", "60", "-bf", "2",
-        "-maxrate", "8M", "-bufsize", "16M", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-r", "30", "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "128k", "-movflags", "+faststart", str(out)], check=True)
-    return out
-
-
-def instagram(path, lang, meta):
+def instagram(url, lang, meta):
+    """Instagram fetches the film from its link: sending the file itself is refused for films over about a minute (tested 27 December 2026)."""
     import httpx
-    path = ig_copy(path)
     ig, tok = key("IG_USER_ID", lang), os.environ["IG_ACCESS_TOKEN"].strip(); g = "https://graph.facebook.com/v21.0" if tok.startswith("EAA") else "https://graph.instagram.com/v21.0"
     def ok(r, step):
         if r.status_code >= 400: raise RuntimeError(f"Instagram {step}: {r.status_code} {r.text[:300]}".replace(tok, "***"))
         return r.json()
-    box = ok(httpx.post(f"{g}/{ig}/media", timeout=60, data={"media_type": "REELS", "upload_type": "resumable", "caption": f"{meta[0]}\n\n{meta[1]}\n\n{meta[2]}", "share_to_feed": "true", "access_token": tok}), "start"); data = path.read_bytes()
-    ok(httpx.post(box["uri"], timeout=600, content=data, headers={"Authorization": f"OAuth {tok}", "offset": "0", "file_size": str(len(data))}), "upload")
+    box = ok(httpx.post(f"{g}/{ig}/media", timeout=60, data={"media_type": "REELS", "video_url": url, "caption": f"{meta[0]}\n\n{meta[1]}\n\n{meta[2]}", "share_to_feed": "true", "access_token": tok}), "start")
     for _ in range(60):
         time.sleep(10); st = httpx.get(f"{g}/{box['id']}", timeout=30, params={"fields": "status_code,status", "access_token": tok}).json()
         if st.get("status_code") == "FINISHED": break
@@ -114,7 +104,7 @@ def post():
     meta = importlib.import_module("words_" + k).META[lang]; bad = 0; done = r.setdefault("posted", {}); todo = [p for p in PLACES if p not in done and has(p, lang)]
     path = Path(f"/tmp/{k}-{lang}.mp4"); x = httpx.get(r["url"], follow_redirects=True, timeout=300); x.raise_for_status(); path.write_bytes(x.content)
     for p in todo:
-        try: done[p] = facebook(path, lang, meta, r, lambda: keep(k, lang, r)) if p == "fb" else {"yt": youtube, "ig": instagram}[p](path, lang, meta)
+        try: done[p] = facebook(path, lang, meta, r, lambda: keep(k, lang, r)) if p == "fb" else instagram(r["url"], lang, meta) if p == "ig" else youtube(path, lang, meta)
         except Exception as e: bad += 1; print(f"{k} {lang} {p}: failed:", str(e)[:400]); continue
         print(f"{k} {lang} {p}: posted", done[p]); keep(k, lang, r)
     r.pop("busy"); r.update(done=True) if not bad else None; keep(k, lang, r)

@@ -3,12 +3,12 @@ import os, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.path[:0] = [".", "howto"]
-import httpx, post
+import httpx
 from pipeline import social
 ig, tok = os.environ["IG_USER_ID"], os.environ["IG_ACCESS_TOKEN"]; G = social._ig_graph(); url = sys.argv[1]
 src = Path("film.mp4"); src.write_bytes(httpx.get(url, follow_redirects=True, timeout=300).content)
 sh = lambda *a: subprocess.run(["ffmpeg", "-y", "-v", "error", *a], check=True)
-sh("-i", str(src), "-t", "20", "-c", "copy", "short_raw.mp4"); full = post.ig_copy(src); sh("-i", str(full), "-t", "20", "-c", "copy", "-movflags", "+faststart", "short.mp4")
+sh("-i", str(src), "-t", "20", "-c", "copy", "short_raw.mp4"); full = Path("full.mp4"); sh("-i", str(src), "-vf", "scale=1080:1920:in_range=pc:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "fast", "-profile:v", "high", "-level", "4.1", "-crf", "20", "-c:a", "copy", "-movflags", "+faststart", str(full)); sh("-i", str(full), "-t", "20", "-c", "copy", "-movflags", "+faststart", "short.mp4")
 sh("-i", str(full), "-c:v", "libx264", "-preset", "veryfast", "-profile:v", "high", "-level", "4.1", "-crf", "27", "-maxrate", "4M", "-bufsize", "8M", "-c:a", "copy", "-movflags", "+faststart", "small.mp4")
 clean = lambda t: t.replace(tok, "***")[:260]
 def wait(c):
