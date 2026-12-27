@@ -8,7 +8,7 @@ B = Path("build/how"); FPS, W, H = 30, 1080, 1920
 
 
 LANG = os.environ.get("FILM_LANG", "en")
-TEACHER = {"en": dict(voice="af_heart", speed=1.06), "hi": "Ritvik", "te": "Siddhant", "kn": "Siddhant"}
+TEACHER = {"en": dict(voice="af_heart", speed=1.06), "hi": "Ritvik", "te": "Jahnavi", "kn": "Siddhant"}
 
 
 def script(story):
@@ -33,7 +33,7 @@ def voice(story, fake):
     B.mkdir(parents=True, exist_ok=True); sf.write(B / "voice.wav", v, sound.SR); (B / "timeline.json").write_text(json.dumps(dict(lines=out, dur=round(t + .1, 3)), ensure_ascii=False)); print("voice", LANG, round(t, 1), "s")
 
 
-TEMPO = {"hi": 1.08, "te": 1.16, "kn": 1.16}   # feeling makes the voice slower; this brings back a lively talking speed
+TEMPO = {"hi": 1.08, "te": 1.08, "kn": 1.16}   # feeling makes the voice slower; this brings back a lively talking speed
 
 
 def speak(story, share):

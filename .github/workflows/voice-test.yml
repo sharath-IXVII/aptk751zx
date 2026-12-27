@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       lang: {description: "Language", type: choice, options: [hi, te, kn]}
-      what: {description: "plain = lines of the film, friendly = rewritten with feeling (Hindi)", type: choice, options: [plain, friendly]}
+      what: {description: "plain = lines of the film, friendly = rewritten with feeling (Hindi, Kannada)", type: choice, options: [plain, friendly]}
       voices: {description: "Voices, as a list", type: string, default: '["Malini","Jahnavi","Siddhant"]'}
 permissions: {contents: read}
 jobs:
@@ -22,7 +22,7 @@ jobs:
           pip install -q "transformers==5.6.2" "tokenizers>=0.22,<0.23" speechbrain==1.1.2 "huggingface_hub>=1.0" safetensors pyyaml scipy soundfile numpy stable-ts
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - if: inputs.what == 'friendly'
-        run: mkdir out && python howto/friendly.py "$V"
+        run: mkdir out && python howto/friendly.py "$V" "$L"
       - if: inputs.what != 'friendly'
         run: |
           mkdir out; python - <<'P'
