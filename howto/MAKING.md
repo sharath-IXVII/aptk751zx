@@ -15,8 +15,8 @@ Two topics a day, each in English, Hindi, Telugu and Kannada, all on the GetYr E
 2. `python howto/check_words.py KEY`
 3. In a work folder `$W/KEY` with links to `howto` and `ramayana`: `studio.py voice KEY --fake`, the same in `L_hi`, `L_te`, `L_kn` with `FILM_LANG`, then `tools/full.py`, `tools/caps.py`, and `tools/look.sh` pictures over the whole film. Needs Python with `bpy`.
 4. Add one line per language (`TOPIC LANG`) at the end of `howto/line.txt` and push. The hourly run starts them one after another. Never start several renders by hand: on 27 December 2026 nine at once filled every machine and a post had to wait. (To begin at once when nothing renders: `python howto/line.py`.) A cancelled or failed render goes on with `again RUN`.
-5. `tools/get.sh KEY LANG RUN`, look at the two picture sheets, the sound level (about -17 dB), black, frozen or silent parts, and `voice.txt` (clear under .75 needs a closer look).
-6. `tools/approve.sh KEY LANG`, commit and push `state/films.json`.
+5. Nothing more to do: every hour `auto.py` checks each finished film (length, black, frozen, silent parts, loudness, how clearly each line was understood) and puts the good ones into the posting line. A film that fails is written to `state/rejected.json` with the reason: repair it, take its number out of that file or render again. Because nobody has to look at the finished film, the test pictures of step 3 must cover every scene.
+6. By hand, when a closer look is wanted: `tools/get.sh KEY LANG RUN` (two picture sheets, sound level, `voice.txt`), then `tools/approve.sh KEY LANG` and push `state/films.json`.
 
 ## Posting
 `daily.yml` starts every hour from cron-job.org and runs `post.py`. Each language has its own two times a day; the next approved film of that language goes up, and `state/films.json` records what was posted, so nothing goes up twice. A film that was only partly posted is tried again, four times at most. If a language ever gets its own channel, add the same keys with `_HI`, `_TE` or `_KN` as GitHub secrets.

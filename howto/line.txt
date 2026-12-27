@@ -7,4 +7,12 @@ again 52110812734   clutch kn
 again 52111516279   ac hi
 again 52111523432   ac te
 again 52111531031   ac kn
+washer en
+washer hi
+washer te
+washer kn
+transistor en
+transistor hi
+transistor te
+transistor kn
 again 52126529343   long car
