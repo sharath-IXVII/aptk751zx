@@ -19,4 +19,8 @@ brake en
 brake hi
 brake te
 brake kn
+gravity en
+gravity hi
+gravity te
+gravity kn
 again 52126529343   long car

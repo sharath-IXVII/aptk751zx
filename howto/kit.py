@@ -85,7 +85,8 @@ class Film:
             self.K = [(*k, 0)[:5] if len(k) < 5 else k for k in self.shots()]
             for j in range(1, len(self.K)): self.K[j] = (max(self.K[j][0], self.K[j - 1][0] + .04), *self.K[j][1:])
         K = self.K; view = lambda k: (Vector(k[1]) + Vector((self.fx * k[4], 0, self.fz * k[4])), Vector(k[2]) + Vector((self.fx * k[4], 0, self.fz * k[4])), k[3])
-        i = min(max(j for j in range(len(K)) if K[j][0] <= t), len(K) - 2); gap = K[i + 1][0] - K[i][0]; k = ease((t - K[i][0]) / gap) if gap > .06 else 0; a, b = view(K[i]), view(K[i + 1]); q = a[1].lerp(b[1], k); p = a[0].lerp(b[0], k)
+        i = min(max(j for j in range(len(K)) if K[j][0] <= t), len(K) - 2); gap = K[i + 1][0] - K[i][0]; k = ease((t - K[i][0]) / gap) if gap > .06 else 1;   # a cut shows the new view at once, together with the new things
+        a, b = view(K[i]), view(K[i + 1]); q = a[1].lerp(b[1], k); p = a[0].lerp(b[0], k)
         if abs(a[0].x - b[0].x) > 4 and gap > .06: ra, rb = a[0] - a[1], b[0] - b[1]; g0, g1 = math.atan2(ra.y, ra.x), math.atan2(rb.y, rb.x); g1 += TAU * round((g0 - g1) / TAU); g = lerp(g0, g1, k); d = lerp(ra.xy.length, rb.xy.length, k); p = Vector((q.x + d * math.cos(g), q.y + d * math.sin(g), q.z + lerp(ra.z, rb.z, k)))   # walk around, not through
         p += Vector((.04 * math.sin(t * .7), 0, .03 * math.sin(t * .9 + 1))); f = lerp(a[2], b[2], k); aim(p, q, f); d = q - p; self.horizon = .5 + math.tan(math.atan2(d.z, math.hypot(d.x, d.y))) * f / 36
 
