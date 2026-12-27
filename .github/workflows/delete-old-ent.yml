@@ -1,0 +1,24 @@
+name: Delete old ENT videos
+# The owner chose these 227 videos on 27 December 2026. Only the ids in state/old_ent.json can be deleted.
+on:
+  workflow_dispatch:
+    inputs:
+      what: {description: "check or delete", type: choice, options: [check, delete], default: check}
+permissions: {contents: write}
+concurrency: {group: delete-old, cancel-in-progress: false}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q --break-system-packages httpx google-api-python-client google-auth
+      - env:
+          YT_CLIENT_ID: "${{ secrets.YT_CLIENT_ID }}"
+          YT_CLIENT_SECRET: "${{ secrets.YT_CLIENT_SECRET }}"
+          YT_REFRESH_TOKEN: "${{ secrets.YT_REFRESH_TOKEN }}"
+        run: python3 tools/delete_old_ent.py "${{ inputs.what }}"
+      - if: always()
+        run: |
+          git config user.name bot; git config user.email bot@users.noreply.github.com; git add state/old_ent.json
+          git diff --cached --quiet || { git commit -qm "Old ENT videos deleted"; for i in 1 2 3 4; do git pull -q --rebase && git push -q && exit 0; sleep 5; done; exit 1; }
