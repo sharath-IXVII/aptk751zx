@@ -46,6 +46,17 @@ def youtube(path, lang, meta):
 
 
 def instagram(url, lang, meta):
+    for i in range(3):
+        try: return instagram_once(url, lang, meta)
+        except Unread as e:
+            if i == 2: raise
+            print("Instagram again:", str(e)[:120]); time.sleep(40)
+
+
+class Unread(RuntimeError): """Instagram could not fetch or read the film; nothing was published."""
+
+
+def instagram_once(url, lang, meta):
     """Instagram fetches the film from its link: sending the file itself is refused for films over about a minute (tested 27 December 2026)."""
     import httpx
     ig, tok = key("IG_USER_ID", lang), os.environ["IG_ACCESS_TOKEN"].strip(); g = "https://graph.facebook.com/v21.0" if tok.startswith("EAA") else "https://graph.instagram.com/v21.0"
@@ -56,7 +67,7 @@ def instagram(url, lang, meta):
     for _ in range(60):
         time.sleep(10); st = httpx.get(f"{g}/{box['id']}", timeout=30, params={"fields": "status_code,status", "access_token": tok}).json()
         if st.get("status_code") == "FINISHED": break
-        if st.get("status_code") == "ERROR": raise RuntimeError(f"Instagram could not read the film: {st.get('status')}")
+        if st.get("status_code") == "ERROR": raise Unread(f"Instagram could not read the film: {st.get('status')}")
     else: raise RuntimeError("Instagram is still reading the film")
     return ok(httpx.post(f"{g}/{ig}/media_publish", timeout=60, data={"creation_id": box["id"], "access_token": tok}), "publish")["id"]
 
@@ -76,6 +87,15 @@ def facebook(path, lang, meta, rec, keep):
 
 
 def has(place, lang): return bool({"yt": key("YT_REFRESH_TOKEN", lang), "ig": key("IG_USER_ID", lang) and os.getenv("IG_ACCESS_TOKEN"), "fb": key("META_PAGE_ID", lang) and key("META_PAGE_TOKEN", lang)}[place])
+
+
+def fetch(url, path):
+    import httpx
+    for i in range(6):   # GitHub's download server is sometimes full for a moment
+        try: x = httpx.get(url, follow_redirects=True, timeout=300); x.raise_for_status(); path.write_bytes(x.content); return
+        except httpx.HTTPError as e:
+            if i == 5: raise
+            print("download again:", str(e)[:80]); time.sleep(15 * (i + 1))
 
 
 def git(*a): import subprocess; return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True).returncode == 0
@@ -98,13 +118,14 @@ def post():
     if not git("fetch", "-q", "origin", "main") or not git("reset", "-q", "--hard", "origin/main"): raise RuntimeError("no newest state")
     s = load(); d = due(s)
     if not d: print("nothing is due"); return 0
-    import httpx
     f, lang = d; r = f["languages"][lang]; k = f["key"]; r["started"] = started(f, lang) or dt.datetime.now(IST).isoformat(timespec="minutes"); r["tries"] = r.get("tries", 0) + 1; r["busy"] = (dt.datetime.now(IST) + dt.timedelta(minutes=58)).isoformat(timespec="minutes")
     if not keep(k, lang, r, claim=True): print("another run has this film"); return 0
     meta = importlib.import_module("words_" + k).META[lang]; bad = 0; done = r.setdefault("posted", {}); todo = [p for p in PLACES if p not in done and has(p, lang)]
-    path = Path(f"/tmp/{k}-{lang}.mp4"); x = httpx.get(r["url"], follow_redirects=True, timeout=300); x.raise_for_status(); path.write_bytes(x.content)
+    path = Path(f"/tmp/{k}-{lang}.mp4")
     for p in todo:
-        try: done[p] = facebook(path, lang, meta, r, lambda: keep(k, lang, r)) if p == "fb" else instagram(r["url"], lang, meta) if p == "ig" else youtube(path, lang, meta)
+        try:
+            if p != "ig" and not path.exists(): fetch(r["url"], path)
+            done[p] = facebook(path, lang, meta, r, lambda: keep(k, lang, r)) if p == "fb" else instagram(r["url"], lang, meta) if p == "ig" else youtube(path, lang, meta)
         except Exception as e: bad += 1; print(f"{k} {lang} {p}: failed:", str(e)[:400]); continue
         print(f"{k} {lang} {p}: posted", done[p]); keep(k, lang, r)
     r.pop("busy"); r.update(done=True) if not bad else None; keep(k, lang, r)
