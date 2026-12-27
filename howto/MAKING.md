@@ -24,4 +24,5 @@ Two topics a day, each in English, Hindi, Telugu and Kannada, all on the GetYr E
 ## Long films (16:9, English first)
 `long_KEY.py` lists chapters: a short film with extra lines, a zoom and extra camera places, or a film of its own (`wheels`, `road`). `long.py` does everything (voice, check, look, frames, join), `long.yml` renders it. The result goes to the branch `long-preview-KEY` (`preview.mp4`, and the full film in parts: `cat film.mp4.* > film.mp4`).
 What a long film must have (owner, 27 December 2026): a real story with a person in it (Raju; his lines in `raju`, own voice, blue captions), a problem and a question to the viewer before every chapter with a short silence to think (`THINK`), and the name GetYr_ent in the corner all the time (`NAME` in `long.py`). `road.py` holds the story scenes.
+Shorts have priority over long films (owner, 27 December 2026): a long film only renders when no short is waiting (`howto/line.txt`, a line with the word `long`).
 Owner's rule: a long film stays private on YouTube until the owner has watched it.

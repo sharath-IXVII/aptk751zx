@@ -12,7 +12,7 @@ def runs(flow): return [r for p in (1, 2, 3) for r in api(f"{REPO}/workflows/{fl
 def pick(lines, films, longs):
     """The next line to start, or None."""
     if any(r["status"] != "completed" for r in films + longs): return None
-    for l in lines:
+    for l in sorted(lines, key=lambda l: "long" in l.split()):   # shorts first
         a = l.split()
         if a[0] == "again":
             if any(str(r["id"]) == a[1] and r["run_attempt"] == 1 and r["conclusion"] != "success" for r in films + longs): return a
