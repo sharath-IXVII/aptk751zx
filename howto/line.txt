@@ -1,0 +1,8 @@
+# The render line: one film at a time, top to bottom. The hourly run (daily.yml, job "line") starts the next one when no film is being rendered.
+# "TOPIC LANG" starts a new render, once (a line whose film has already been started is skipped; an old line can be removed).
+# "again RUN" goes on with a cancelled or failed render: what was finished is kept.
+again 52110797279   clutch hi
+again 52110812734   clutch kn
+again 52111516279   ac hi
+again 52111523432   ac te
+again 52111531031   ac kn

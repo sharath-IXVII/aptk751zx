@@ -14,7 +14,7 @@ Two topics a day, each in English, Hindi, Telugu and Kannada, all on the GetYr E
 1. `story_KEY.py` (lines, yellow words, sounds), `KEY.py` (`Movie`: everything is a function of time, tied to spoken words with `w(line, word)`), `words_KEY.py` (three translations with `word|event` tags in the English order, and `META` for the posts). Copy the shape of `gearbox`: `kit.py` has the bench, the mechanic, the cycle of shots, puffs, streams of dots, the jeep.
 2. `python howto/check_words.py KEY`
 3. In a work folder `$W/KEY` with links to `howto` and `ramayana`: `studio.py voice KEY --fake`, the same in `L_hi`, `L_te`, `L_kn` with `FILM_LANG`, then `tools/full.py`, `tools/caps.py`, and `tools/look.sh` pictures over the whole film. Needs Python with `bpy`.
-4. Push, then start `howto.yml` once per language (inputs `story`, `lang`). About an hour each, they queue.
+4. Add one line per language (`TOPIC LANG`) at the end of `howto/line.txt` and push. The hourly run starts them one after another. Never start several renders by hand: on 27 December 2026 nine at once filled every machine and a post had to wait. (To begin at once when nothing renders: `python howto/line.py`.) A cancelled or failed render goes on with `again RUN`.
 5. `tools/get.sh KEY LANG RUN`, look at the two picture sheets, the sound level (about -17 dB), black, frozen or silent parts, and `voice.txt` (clear under .75 needs a closer look).
 6. `tools/approve.sh KEY LANG`, commit and push `state/films.json`.
 

@@ -38,3 +38,14 @@ jobs:
           META_PAGE_TOKEN_TE: "${{ secrets.META_PAGE_TOKEN_TE }}"
           META_PAGE_TOKEN_KN: "${{ secrets.META_PAGE_TOKEN_KN }}"
         run: python3 howto/post.py post
+  line:   # starts the next render, one film at a time (howto/line.txt); on its own, so it can never hold up a post
+    needs: post
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {contents: read, actions: write}
+    env: {GH_TOKEN: "${{ github.token }}"}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - run: python3 howto/line.py
