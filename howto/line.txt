@@ -23,4 +23,8 @@ gravity en
 gravity hi
 gravity te
 gravity kn
+geyser en
+geyser hi
+geyser te
+geyser kn
 again 52126529343   long car
