@@ -6,7 +6,7 @@ from pathlib import Path
 sys.path.insert(0, ".")
 from googleapiclient.errors import HttpError
 from pipeline.youtube_upload import _client
-F = Path("state/old_ent.json"); s = json.loads(F.read_text()); real = sys.argv[1] == "delete"; most = int(sys.argv[2]) if len(sys.argv) > 2 else 190
+F = Path("state/old_ent.json"); s = json.loads(F.read_text()); real = sys.argv[1] == "delete"; most = int(sys.argv[2]) if len(sys.argv) > 2 else 150   # leaves room in the daily limit for the uploads
 yt = _client(); me = yt.channels().list(part="id", mine=True).execute()["items"][0]["id"]; todo = [i for i in s["ids"] if i not in s["deleted"]]; there = {}
 for i in range(0, len(todo), 50):
     for v in yt.videos().list(part="snippet", id=",".join(todo[i:i + 50])).execute()["items"]: there[v["id"]] = v["snippet"]

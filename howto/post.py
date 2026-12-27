@@ -53,9 +53,18 @@ def instagram(path, lang, meta):
     return ok(httpx.post(f"{g}/{ig}/media_publish", timeout=60, data={"creation_id": box["id"], "access_token": tok}), "publish")["id"]
 
 
+def seconds(path):
+    """Length of an mp4, from its header."""
+    d = path.read_bytes(); i = d.find(b"mvhd"); v = d[i + 4]; o = i + (24 if v else 16); return int.from_bytes(d[o + 4:o + (12 if v else 8)], "big") / int.from_bytes(d[o:o + 4], "big")
+
+
 def facebook(path, lang, meta, rec, keep):
     from pipeline import facebook as fb
-    fb.page, fb.key = key("META_PAGE_ID", lang), key("META_PAGE_TOKEN", lang); r = rec.setdefault("fb_state", {}); fb.post(path, meta[0], f"{meta[0]}\n\n{meta[1]}\n\n{meta[2]}", r, keep); return r["fb"]
+    fb.page, fb.key = key("META_PAGE_ID", lang), key("META_PAGE_TOKEN", lang); r = rec.setdefault("fb_state", {}); text = f"{meta[0]}\n\n{meta[1]}\n\n{meta[2]}"
+    if seconds(path) < 90: fb.post(path, meta[0], text, r, keep); return r["fb"]
+    import httpx   # the Reels door takes 90 seconds at most; longer films go in as an ordinary page video
+    with open(path, "rb") as f: j = fb.ok(httpx.post(f"https://graph-video.facebook.com/v21.0/{fb.page}/videos", timeout=900, data={"title": meta[0], "description": text, "access_token": fb.key}, files={"source": ("film.mp4", f, "video/mp4")}), "video")
+    r["fb"] = j["id"]; return j["id"]
 
 
 def has(place, lang): return bool({"yt": key("YT_REFRESH_TOKEN", lang), "ig": key("IG_USER_ID", lang) and os.getenv("IG_ACCESS_TOKEN"), "fb": key("META_PAGE_ID", lang) and key("META_PAGE_TOKEN", lang)}[place])
