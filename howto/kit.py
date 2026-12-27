@@ -16,7 +16,7 @@ def pool(n, bm, m, sm=True, ink=False):
     me = bpy.data.meshes.new("d"); bm.to_mesh(me); bm.free(); sm and me.shade_smooth(); me.materials.append(m); return [put("d", me, idx=None if ink else 0) for _ in range(n)]
 
 
-POOLS = dict(puff=lambda: pool(90, _cloud(), mat("#fff3dc"), ink=True), steam=lambda: pool(24, _cloud(), mat("#f4f7f7", glow=.95)), smoke=lambda: pool(40, _cloud(), mat("#8d8790"), ink=True), dot=lambda: pool(70, ball(.034, sub=2), mat("#ffe14a", glow=1.2)), cool=lambda: pool(70, ball(.034, sub=2), mat("#59c8ff", glow=1.1)),
+POOLS = dict(puff=lambda: pool(90, _cloud(), mat("#fff3dc"), ink=True), steam=lambda: pool(24, _cloud(), mat("#f4f7f7", glow=.95)), smoke=lambda: pool(40, _cloud(), mat("#8d8790"), ink=True), dot=lambda: pool(70, ball(.034, sub=2), mat("#ffe14a", glow=1.2)), cool=lambda: pool(120, ball(.034, sub=2), mat("#59c8ff", glow=1.1)),
              warm=lambda: pool(70, ball(.034, sub=2), mat("#ff5b3a", glow=1.1)), wind=lambda: pool(60, ball(.5, sq=(1, .035, .035), sub=2), mat("#e6fbff", glow=1)), spark=lambda: pool(40, box(.11, .012, .012, 0), mat("#fff6b0", glow=1.2), False))
 
 
@@ -88,3 +88,39 @@ class Film:
         i = min(max(j for j in range(len(K)) if K[j][0] <= t), len(K) - 2); gap = K[i + 1][0] - K[i][0]; k = ease((t - K[i][0]) / gap) if gap > .06 else 0; a, b = view(K[i]), view(K[i + 1]); q = a[1].lerp(b[1], k); p = a[0].lerp(b[0], k)
         if abs(a[0].x - b[0].x) > 4 and gap > .06: ra, rb = a[0] - a[1], b[0] - b[1]; g0, g1 = math.atan2(ra.y, ra.x), math.atan2(rb.y, rb.x); g1 += TAU * round((g0 - g1) / TAU); g = lerp(g0, g1, k); d = lerp(ra.xy.length, rb.xy.length, k); p = Vector((q.x + d * math.cos(g), q.y + d * math.sin(g), q.z + lerp(ra.z, rb.z, k)))   # walk around, not through
         p += Vector((.04 * math.sin(t * .7), 0, .03 * math.sin(t * .9 + 1))); f = lerp(a[2], b[2], k); aim(p, q, f); d = q - p; self.horizon = .5 + math.tan(math.atan2(d.z, math.hypot(d.x, d.y))) * f / 36
+
+
+# --- more things films share
+def serp(x0, x1, z0, z1, rows, n=7):
+    """A snake of pipe in the x-z plane: starts at (x0, z0), runs to x1 and back, ends in the row at z1. Gives the points."""
+    dz = (z1 - z0) / (rows - 1); r = abs(dz) / 2; s = 1 if x1 > x0 else -1; pts = []
+    for i in range(rows):
+        d = s if i % 2 == 0 else -s; a, b = (x0, x1) if i % 2 == 0 else (x1, x0); z = z0 + dz * i; pts += [Vector((a + (0 if i == 0 else d * r), 0, z)), Vector((b - (0 if i == rows - 1 else d * r), 0, z))]
+        if i < rows - 1: pts += [Vector((b - d * r + d * r * math.sin(P * k / n), 0, z + dz / 2 * (1 - math.cos(P * k / n)))) for k in range(1, n)]
+    return pts
+
+
+def tube(pts, r, seg=10):
+    b = bmesh.new()
+    for u, v in zip(pts, pts[1:]): rod(tuple(u), tuple(v), r, seg, bm=b)
+    return b
+
+
+def hand(q, s, skin, sleeve):
+    """An open hand with its sleeve; fingers up, palm at x = 0 looking to -s."""
+    q.add(box(.13, .44, .46, .045, at=(s * .065, 0, 0)), skin, smooth=True); q.add(rod((s * .065, 0, -.20), (s * .20, .02, -.62), .12, 18), skin, smooth=True); q.add(rod((s * .15, .015, -.48), (s * .30, .03, -.95), .17, 20), sleeve, smooth=True)
+    for i in range(4): a, b = Vector((s * .06, -.165 + .11 * i, .18)), Vector((s * .06, -.185 + .123 * i, .18 + (.36, .44, .42, .30)[i])); q.add(rod(a, b, .054, 12), skin, smooth=True); q.add(ball(.054, tuple(b), sub=2), skin, smooth=True)
+    a, b = Vector((s * .07, -.20, -.06)), Vector((s * .08, -.42, .16)); q.add(rod(a, b, .056, 12), skin, smooth=True); q.add(ball(.056, tuple(b), sub=2), skin, smooth=True)
+
+
+def bottle(q, glass, liquid, cap, k=1.0, full=.6):
+    """A bottle standing on z = 0, about .62 k high."""
+    q.add(lathe([(0, 0), (.13 * k, 0), (.145 * k, .02 * k), (.145 * k, .62 * k * full), (0, .62 * k * full)], "z", 28), liquid, smooth=False); q.add(lathe([(.135 * k, .62 * k * full), (.14 * k, .40 * k), (.05 * k, .52 * k), (.05 * k, .60 * k), (0, .60 * k)], "z", 28), glass); q.add(cyl(.058 * k, .06 * k, "z", 20, at=(0, 0, .62 * k)), cap); q.add(box(.20 * k, .02, .13 * k, .004, at=(0, -.142 * k, .20 * k)), mat("#f3ead6"))
+
+
+def seated(film, at, turn, chair):
+    """The mechanic sitting in an armchair; at = the seat."""
+    S, c = film.S, film.c; S["man"], S["head"], S["arms"] = driver(None, at); m = S["man"]; m.e.rotation_euler.z = turn
+    for s in (-1, 1): a, b, f = (0, s * .12, .08), (.44, s * .13, .10), (.48, s * .13, -.40); [m.add(rod(u, v, .075, 14), c["navy"], smooth=True) for u, v in ((a, b), (b, f))]; m.add(ball(.075, b, sub=2), c["navy"], smooth=True); m.add(ball(.085, (.54, s * .13, -.44), (1.5, .8, .7), sub=2), c["white"], smooth=True)
+    for g, p in ((box(.56, .66, .16, .05), (.08, 0, -.06)), (box(.16, .70, .95, .06), (-.26, 0, .28)), (box(.60, .14, .40, .05), (.06, -.38, .06)), (box(.60, .14, .40, .05), (.06, .38, .06))): m.add(g, chair, at=p)
+    [m.add(box(.07, .07, .34, .01), c["wood2"], at=(x, y, -.30)) for x in (-.22, .28) for y in (-.33, .33)]
