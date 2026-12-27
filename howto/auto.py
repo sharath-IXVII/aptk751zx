@@ -1,11 +1,22 @@
 """Checks finished renders and puts the good ones into the posting line (state/films.json), so that nobody has to wait for them.
 python howto/auto.py list   -> what is finished and not checked yet        python howto/auto.py   -> checks them; good: branch film-TOPIC-LANG and state/films.json, bad: state/rejected.json with the reason
 Looked at: length, size, black, frozen and silent parts, loudness, and for Hindi, Telugu and Kannada how clearly every line was understood. The pictures are looked at before a film goes into line.txt."""
-import json, os, re, subprocess, sys
+import json, os, re, subprocess, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent)); from line import REPO, api, runs
 ROOT = Path(__file__).parent.parent; STATE, BAD = ROOT / "state/films.json", ROOT / "state/rejected.json"; TITLE = re.compile(r"Film (\w+) \((\w+)\)$")
 sh = lambda *a, **k: subprocess.run(a, check=True, capture_output=True, text=True, cwd=ROOT, **k)
+
+
+def job_log(i):
+    """What a job wrote. GitHub sometimes refuses for a moment, so it is asked several times."""
+    for n in range(5):
+        r = subprocess.run(["gh", "api", f"{REPO}/jobs/{i}/logs"], capture_output=True, cwd=ROOT)
+        if r.returncode == 0: return re.sub(r"(?m)^\S+Z ", "", r.stdout.decode("utf-8", "replace"))
+        time.sleep(5 * (n + 1))
+    raise RuntimeError(f"log of job {i}: " + r.stderr.decode("utf-8", "replace")[:200])
+
+
 rejected = lambda: json.loads(BAD.read_text()) if BAD.exists() else {}
 
 
@@ -45,15 +56,18 @@ def check(topic, lang, run):
     t = sh("ffmpeg", "-hide_banner", "-i", str(p), "-vf", "fps=6,scale=270:-1,blackdetect=d=0.2:pix_th=0.05,freezedetect=n=0.0005:d=1.5", "-af", "silencedetect=n=-45dB:d=1.2,volumedetect", "-f", "null", "-").stderr; out = faults(t, (s["streams"][0]["width"], s["streams"][0]["height"], float(s["format"]["duration"])), lang)
     if lang != "en":
         jobs = {j["name"]: j["id"] for q in (1, 2) for j in api(f"{REPO}/runs/{run}/jobs?filter=all&per_page=100&page={q}")["jobs"] if j["name"].startswith("speak") and j["conclusion"] == "success"}
-        logs = [re.sub(r"(?m)^\S+Z ", "", sh("gh", "api", f"{REPO}/jobs/{i}/logs").stdout) for i in jobs.values()]; out += [x for l in logs for x in voice("\n" + l)] if any("== " in l for l in logs) else ["no voice report"]
+        logs = [job_log(i) for i in jobs.values()]; out += [x for l in logs for x in voice("\n" + l)] if any("== " in l for l in logs) else ["no voice report"]
     return out, ref
 
 
 if __name__ == "__main__":
     todo = waiting(json.loads(STATE.read_text()), runs("howto.yml"), rejected()); print("to check:", ", ".join(f"{t} {l}" for t, l, _ in todo) or "nothing")
     if "list" in sys.argv: sys.exit()
+    failed = 0
     for t, l, r in todo:
-        bad, ref = check(t, l, r); print(t, l, "GOOD" if not bad else "BAD: " + "; ".join(bad))
+        try: bad, ref = check(t, l, r)
+        except Exception as x: failed = 1; print(t, l, "could not be checked now, the next run tries again:", str(x)[:300], (getattr(x, "stderr", "") or "")[:300]); continue   # one film never stops the others
+        print(t, l, "GOOD" if not bad else "BAD: " + "; ".join(bad))
         if "dry" in sys.argv: continue
         if not bad: sh("git", "push", "-q", "origin", f"+{ref}:refs/heads/film-{t}-{l}")
         for go in range(4):   # somebody else may push at the same moment
@@ -66,3 +80,4 @@ if __name__ == "__main__":
             sh("git", "add", "state"); sh("git", "commit", "-qm", f"Film {t} {l}: " + ("checked, goes into the posting line" if not bad else "did not pass the checks"))
             if subprocess.run(["git", "push", "-q", "origin", "HEAD:main"], cwd=ROOT).returncode == 0: break
         else: sys.exit("could not save the result")
+    sys.exit(failed)
