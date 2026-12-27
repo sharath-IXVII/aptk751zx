@@ -16,7 +16,7 @@ def height(x, y):
     h = max(h, .02); st = 1.15; q = h / st; f = q - math.floor(q); h2 = st * (math.floor(q) + max(0, min(1, (f - .72) / .28))); return h2 * min(1, d / 5) + h * (1 - min(1, d / 5))
 
 
-def build(seed=3):
+def build(seed=3, rail=True):
     r = random.Random(seed); C = bpy.context.scene.collection
     # ground and terraces
     b = bmesh.new(); xs = np.concatenate([np.linspace(-230, -40, 70)[:-1], np.linspace(-40, 40, 200)[:-1], np.linspace(40, 230, 70)]); ys = np.concatenate([np.linspace(-60, 6, 24)[:-1], np.linspace(6, 90, 230)[:-1], np.linspace(90, 240, 90)])
@@ -32,21 +32,24 @@ def build(seed=3):
         for v in b.verts: d = Vector((v.co.x, v.co.y)).length / 150; v.co.z = (75 + 22 * (i * 7 % 5)) * max(0, 1 - d) ** 1.25 * (1 + .5 * noise.fractal(v.co * .02 + Vector((i * 9, 0, 0)), 1, 2, 4))
         obj("far", b, far, at=(-390 + 130 * i, 330 + 40 * (i % 3), -4), smooth=True)
     # railway line
-    b = bmesh.new(); prof = [(-2.5, 0), (-1.75, .34), (1.75, .34), (2.5, 0)]; L = 95; A, B = ([b.verts.new((x, y, z)) for y, z in prof] for x in (-L, L))
-    for i in range(3): b.faces.new((A[i], B[i], B[i + 1], A[i + 1]))
-    obj("bed", b, mat(["#6c5d55", "#8c7c70", "#a89788"], "ground", 1.5))
+    if rail:
+        b = bmesh.new(); prof = [(-2.5, 0), (-1.75, .34), (1.75, .34), (2.5, 0)]; L = 95; A, B = ([b.verts.new((x, y, z)) for y, z in prof] for x in (-L, L))
+        for i in range(3): b.faces.new((A[i], B[i], B[i + 1], A[i + 1]))
+        obj("bed", b, mat(["#6c5d55", "#8c7c70", "#a89788"], "ground", 1.5))
+    else: road()
     st = []
     for k in range(5):
         q = bmesh.new(); bmesh.ops.create_icosphere(q, subdivisions=1, radius=.075)
         for v in q.verts: v.co *= r.uniform(.65, 1.25)
         me = bpy.data.meshes.new("stone"); q.to_mesh(me); q.free(); me.materials.append(mat(["#77706c", "#948a83", "#b0a498", "#87695a", "#a59a92"][k])); st.append(me)
-    for i in range(9500):
-        x, y = r.gauss(0, 7) if i % 3 == 0 else r.uniform(-24, 62), r.uniform(-2.45, 2.45); z = .34 if abs(y) < 1.75 else .34 * (2.5 - abs(y)) / .75
-        put("s", st[i % 5], at=(x, y, z + .01), rot=(r.random() * 6, r.random() * 6, 0), scale=r.uniform(.5, 1.05), idx=5000 + i % 900)
-    sl = box(.26, 2.7, .2, .02); me = bpy.data.meshes.new("sleeper"); sl.to_mesh(me); sl.free(); me.materials.append(mat("#b9ab98", "metal"))
-    for i in range(-130, 131): put("sl", me, at=(i * .65, 0, .36), idx=6000 + i)
-    for s in (-1, 1):
-        for w, h, z in ((.15, .02, .47), (.02, .13, .535), (.072, .04, RAIL - .02)): obj("rail", box(190, w, h, 0), mat("#8f7a6c" if h > .1 or w > .1 else "#cfd3d6", "metal"), at=(0, s * (G + .036), z), idx=6900 + s)
+    if rail:
+        for i in range(9500):
+            x, y = r.gauss(0, 7) if i % 3 == 0 else r.uniform(-24, 62), r.uniform(-2.45, 2.45); z = .34 if abs(y) < 1.75 else .34 * (2.5 - abs(y)) / .75
+            put("s", st[i % 5], at=(x, y, z + .01), rot=(r.random() * 6, r.random() * 6, 0), scale=r.uniform(.5, 1.05), idx=5000 + i % 900)
+        sl = box(.26, 2.7, .2, .02); me = bpy.data.meshes.new("sleeper"); sl.to_mesh(me); sl.free(); me.materials.append(mat("#b9ab98", "metal"))
+        for i in range(-130, 131): put("sl", me, at=(i * .65, 0, .36), idx=6000 + i)
+        for s in (-1, 1):
+            for w, h, z in ((.15, .02, .47), (.02, .13, .535), (.072, .04, RAIL - .02)): obj("rail", box(190, w, h, 0), mat("#8f7a6c" if h > .1 or w > .1 else "#cfd3d6", "metal"), at=(0, s * (G + .036), z), idx=6900 + s)
     # pebbles and tufts on the red earth
     grass = []
     for k in range(3):
@@ -84,6 +87,13 @@ def build(seed=3):
     for x, y, h, k in ((-7.5, 8.6, 6.5, 1), (-5.4, 10, 5.2, 1), (9.4, 9, 6.8, 1), (4.5, 12, 4.2, 0), (-11, 12, 5, 0), (13, 13, 5, 0), (-2, 19, 4.5, 0), (18, 9, 5, 0), (-17, 9, 6, 1), (24, 10, 6, 1), (29, 8.8, 5.5, 1), (35, 12, 5, 0), (41, 9, 6.5, 1), (47, 11, 5, 0), (54, 9, 6, 1)): tree(x, y, h, k)
     for i in range(150): y = r.uniform(24, 120); tree(r.uniform(-1, 1) * (16 + y * .8), y, r.uniform(2.6, 4.5), 0)
     return land
+
+
+def road():
+    """A village road in place of the railway."""
+    obj("road", box(190, 4.4, .08, 0), mat(["#5d5a5e", "#6d6a6d", "#7b7879"], "ground", 1.2), at=(0, 0, .03))
+    for s in (-1, 1): obj("edge", box(190, .09, .01, 0), mat("#efe8d8"), at=(0, s * 2.0, .076))
+    for i in range(-45, 46): obj("dash", box(1.1, .11, .01, 0), mat("#efe8d8"), at=(i * 2.1, 0, .076))
 
 
 def sky(w, h, horizon, t=0):
