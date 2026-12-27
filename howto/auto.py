@@ -11,7 +11,9 @@ sh = lambda *a, **k: subprocess.run(a, check=True, capture_output=True, text=Tru
 def job_log(i):
     """What a job wrote. GitHub sometimes refuses for a moment, so it is asked several times."""
     for n in range(5):
-        r = subprocess.run(["gh", "api", f"{REPO}/jobs/{i}/logs"], capture_output=True, cwd=ROOT)
+        for more in (["--allow-escape-sequences"], []):   # newer gh refuses colour codes without this word, older gh does not know it
+            r = subprocess.run(["gh", "api", *more, f"{REPO}/jobs/{i}/logs"], capture_output=True, cwd=ROOT)
+            if r.returncode == 0: break
         if r.returncode == 0: return re.sub(r"(?m)^\S+Z ", "", r.stdout.decode("utf-8", "replace"))
         time.sleep(5 * (n + 1))
     raise RuntimeError(f"log of job {i}: " + r.stderr.decode("utf-8", "replace")[:200])
