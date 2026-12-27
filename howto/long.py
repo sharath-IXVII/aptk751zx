@@ -14,10 +14,10 @@ ROOT, SIZE, FPS = Path("build/long"), (1920, 1080), studio.FPS
 
 def chapters(key):
     """Each chapter as a story. base: a short film, changed: change {id: new text}, add {id: [(new id, text, silence)]} says more after that line, gap {id: silence}, zoom: a tall film needs a closer view here.
-    Or scene: a film module with its own sounds(), and lines. raju: ids spoken by the person in the story (voice in VOICES)."""
+    Or scene: a film module (sounds in story_NAME.py), and lines. raju: ids spoken by the person in the story (voice in VOICES)."""
     out = []; F = importlib.import_module("long_" + key)
     for c in F.CHAPTERS:
-        if "scene" in c: s = importlib.import_module(c["scene"]); lines = c["lines"]; yellow = set(); model = c["scene"]
+        if "scene" in c: s = importlib.import_module("story_" + c["scene"]); lines = c["lines"]; yellow = set(); model = c["scene"]
         else:
             s = importlib.import_module("story_" + c["base"]); lines = []; yellow = s.YELLOW; model = s.MODEL
             for i, t, g in s.LINES: lines += [(i, c.get("change", {}).get(i, t), c.get("gap", {}).get(i, g)), *c.get("add", {}).get(i, [])]
