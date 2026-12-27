@@ -31,6 +31,34 @@ def driver(par, at):
     return P, H, arms
 
 
+def jeep(S):
+    """The open car on the road, facing +x, with the mechanic driving. Fills S: car, hood, wh, man2, head2, arms2."""
+    dark, steel, light, brass = mat("#33383f", "metal"), mat("#aab3ba", "metal"), mat("#d3dade", "metal"), mat("#e2b24a", "metal")
+    # the jeep, on the road
+    C = S["car"] = Part(None, (0, 0, 0)); body, body2, tyre = mat("#d8452f"), mat("#b53624"), mat("#2f3136"); W = .85
+    c = lambda bm, m, at=(0, 0, 0), rot=(0, 0, 0), sm=False, p=None: C.add(bm, m, at, rot, sm, p)
+    c(box(3.7, 1.1, .16, .02), dark, (0, 0, .62)); c(box(2.0, 2 * W, .5, .05), body, (-.95, 0, .92)); c(box(.09, 2 * W, .62, .02), body2, (.06, 0, .98))
+    for s in (-1, 1): c(box(1.72, .07, .5, .02), body, (.92, s * (W - .1), .95)); c(box(.95, .34, .07, .03), body2, (1.2, s * (W + .08), 1.12)); c(box(.95, .34, .07, .03), body2, (-1.25, s * (W + .08), 1.12)); c(box(.9, .26, .05, .02), dark, (0, s * (W + .08), .64))
+    c(box(.08, 1.66, .62, .02), body2, (1.8, 0, .97)); c(box(.16, 1.95, .14, .03), steel, (1.98, 0, .66)); c(box(.12, 1.9, .14, .03), steel, (-2.0, 0, .66))
+    for i in range(7): c(box(.03, .07, .4, .01), dark, (1.845, -.3 + .1 * i, .98))
+    for s in (-1, 1): c(cyl(.13, .07, "x", 24, at=(1.86, s * .56, 1.05)), mat("#fff0b8", glow=1)); c(ringm(.16, .13, .09, "x", 24, at=(1.86, s * .56, 1.05)), steel)
+    H = S["hood"] = empty("hood", C.e, (.1, 0, 1.24)); c(box(1.74, 1.56, .06, .02, at=(.87, 0, 0)), body, p=H); c(box(1.3, .3, .05, .02, at=(.9, 0, .04)), body2, p=H)
+    for s in (-1, 1): c(rod((.02, s * .74, 1.25), (-.12, s * .74, 1.95), .035), dark)
+    c(rod((-.12, -.74, 1.95), (-.12, .74, 1.95), .035), dark); c(box(.02, 1.42, .60, .0), mat(["#9fd0df", "#c4e4ea", "#e2f3f4"], "paint", .8), (-.055, 0, 1.6), (0, -.197, 0))
+    for y in (-.4, .4): c(box(.5, .55, .12, .04), mat("#7a4a30"), (-.85, y, 1.2)); c(box(.12, .55, .6, .04), mat("#7a4a30"), (-1.13, y, 1.48), (0, -.14, 0))
+    c(ringm(.19, .16, .03, "x", 28), dark, (-.28, -.4, 1.5), (0, .5, 0)); c(rod((-.28, -.4, 1.5), (.02, -.4, 1.3), .02), dark)
+    for x in (-1.5, -1.5): 
+        for s in (-1, 1): c(rod((x, s * .74, 1.15), (x, s * .74, 2.05), .035), dark)
+    c(rod((-1.5, -.74, 2.05), (-1.5, .74, 2.05), .035), dark); S["wh"] = []
+    for x in (1.2, -1.25):
+        for s in (-1, 1):
+            e = empty("wh", C.e, (x, s * (W + .02), .46)); S["wh"].append(e); c(lathe([(.24, -.13), (.42, -.13), (.46, -.08), (.46, .08), (.42, .13), (.24, .13), (.24, -.13)], "y", 40), tyre, p=e); c(cyl(.25, .16, "y", 32), light, p=e); c(cyl(.09, .28, "y", 20), brass, p=e)
+            for i in range(5): a = TAU * i / 5; c(cyl(.045, .19, "y", 12, at=(.165 * math.cos(a), 0, .165 * math.sin(a))), dark, p=e)
+            for i in range(16): a = TAU * i / 16; c(box(.04, .27, .07, .005), dark, (.455 * math.cos(a), 0, -.455 * math.sin(a)), (0, a, 0), p=e)
+    c(lathe([(.2, -.1), (.36, -.1), (.4, -.06), (.4, .06), (.36, .1), (.2, .1), (.2, -.1)], "x", 32), tyre, (-2.08, 0, 1.15)); c(cyl(.2, .12, "x", 24), light, (-2.08, 0, 1.15))
+    S["man2"], S["head2"], S["arms2"] = driver(C.e, (-.8, -.4, 1.2))
+
+
 def build():
     S = {}; world.build(rail=False); wood, wood2, wood3 = mat("#b5733f", "wood"), mat("#a4632f", "wood"), mat("#c98a50", "wood"); iron, dark, steel, light = mat("#59626d", "metal"), mat("#33383f", "metal"), mat("#aab3ba", "metal"), mat("#d3dade", "metal")
     orange, blue, red, brass, white = mat("#ee7a2b"), mat("#3f7fa8", "metal"), mat("#c04a35", "metal"), mat("#e2b24a", "metal"), mat("#f3ead6"); S["hotmat"], S["tubemat"] = mat("#e8622c", glow=.8), mat("#7d95a6", "metal")
@@ -97,29 +125,7 @@ def build():
     g(cyl(.06, .55, "y", 16, at=(0, -.2, 0)), light, S["g1"]); g(gear(14, .14, .15, "y", at=(0, -.12, 0)), orange, S["g1"]); g(cyl(.045, .95, "y", 16, at=(0, .15, 0)), light, S["g2"]); g(gear(23, .23, .13, "y", at=(0, -.12, 0)), brass, S["g2"]); g(gear(13, .13, .15, "y", at=(0, .38, 0)), orange, S["g2"]); g(gear(24, .24, .13, "y", at=(0, .38, 0)), brass, S["g3"]); g(cyl(.06, 1.3, "y", 16, at=(0, .9, 0)), light, S["g3"]); g(box(.05, .5, .03, 0, at=(0, 1.0, .055)), orange, S["g3"])
     # the mechanic, standing on a box behind the bench
     S["man"], S["head"], S["arms"] = driver(None, (-1.75, HOME.y + 1.0, 1.25)); S["man"].e.rotation_euler.z = -.75; S["man"].add(box(.7, .7, 1.2, .02), wood3, at=(0, 0, -.62))
-    # the jeep, on the road
-    C = S["car"] = Part(None, (0, 0, 0)); body, body2, tyre = mat("#d8452f"), mat("#b53624"), mat("#2f3136"); W = .85
-    c = lambda bm, m, at=(0, 0, 0), rot=(0, 0, 0), sm=False, p=None: C.add(bm, m, at, rot, sm, p)
-    c(box(3.7, 1.1, .16, .02), dark, (0, 0, .62)); c(box(2.0, 2 * W, .5, .05), body, (-.95, 0, .92)); c(box(.09, 2 * W, .62, .02), body2, (.06, 0, .98))
-    for s in (-1, 1): c(box(1.72, .07, .5, .02), body, (.92, s * (W - .1), .95)); c(box(.95, .34, .07, .03), body2, (1.2, s * (W + .08), 1.12)); c(box(.95, .34, .07, .03), body2, (-1.25, s * (W + .08), 1.12)); c(box(.9, .26, .05, .02), dark, (0, s * (W + .08), .64))
-    c(box(.08, 1.66, .62, .02), body2, (1.8, 0, .97)); c(box(.16, 1.95, .14, .03), steel, (1.98, 0, .66)); c(box(.12, 1.9, .14, .03), steel, (-2.0, 0, .66))
-    for i in range(7): c(box(.03, .07, .4, .01), dark, (1.845, -.3 + .1 * i, .98))
-    for s in (-1, 1): c(cyl(.13, .07, "x", 24, at=(1.86, s * .56, 1.05)), mat("#fff0b8", glow=1)); c(ringm(.16, .13, .09, "x", 24, at=(1.86, s * .56, 1.05)), steel)
-    H = S["hood"] = empty("hood", C.e, (.1, 0, 1.24)); c(box(1.74, 1.56, .06, .02, at=(.87, 0, 0)), body, p=H); c(box(1.3, .3, .05, .02, at=(.9, 0, .04)), body2, p=H)
-    for s in (-1, 1): c(rod((.02, s * .74, 1.25), (-.12, s * .74, 1.95), .035), dark)
-    c(rod((-.12, -.74, 1.95), (-.12, .74, 1.95), .035), dark); c(box(.02, 1.42, .60, .0), mat(["#9fd0df", "#c4e4ea", "#e2f3f4"], "paint", .8), (-.055, 0, 1.6), (0, -.197, 0))
-    for y in (-.4, .4): c(box(.5, .55, .12, .04), mat("#7a4a30"), (-.85, y, 1.2)); c(box(.12, .55, .6, .04), mat("#7a4a30"), (-1.13, y, 1.48), (0, -.14, 0))
-    c(ringm(.19, .16, .03, "x", 28), dark, (-.28, -.4, 1.5), (0, .5, 0)); c(rod((-.28, -.4, 1.5), (.02, -.4, 1.3), .02), dark)
-    for x in (-1.5, -1.5): 
-        for s in (-1, 1): c(rod((x, s * .74, 1.15), (x, s * .74, 2.05), .035), dark)
-    c(rod((-1.5, -.74, 2.05), (-1.5, .74, 2.05), .035), dark); S["wh"] = []
-    for x in (1.2, -1.25):
-        for s in (-1, 1):
-            e = empty("wh", C.e, (x, s * (W + .02), .46)); S["wh"].append(e); c(lathe([(.24, -.13), (.42, -.13), (.46, -.08), (.46, .08), (.42, .13), (.24, .13), (.24, -.13)], "y", 40), tyre, p=e); c(cyl(.25, .16, "y", 32), light, p=e); c(cyl(.09, .28, "y", 20), brass, p=e)
-            for i in range(5): a = TAU * i / 5; c(cyl(.045, .19, "y", 12, at=(.165 * math.cos(a), 0, .165 * math.sin(a))), dark, p=e)
-            for i in range(16): a = TAU * i / 16; c(box(.04, .27, .07, .005), dark, (.455 * math.cos(a), 0, -.455 * math.sin(a)), (0, a, 0), p=e)
-    c(lathe([(.2, -.1), (.36, -.1), (.4, -.06), (.4, .06), (.36, .1), (.2, .1), (.2, -.1)], "x", 32), tyre, (-2.08, 0, 1.15)); c(cyl(.2, .12, "x", 24), light, (-2.08, 0, 1.15))
-    S["man2"], S["head2"], S["arms2"] = driver(C.e, (-.8, -.4, 1.2))
+    jeep(S)
     # the tube again, for the ending
     q = S["again"] = Part(None, (0, -.4, .1)); q.add(lathe([(.36, 0), (.44, 0), (.44, 1.06), (.36, 1.06), (.36, 0)], "z", 40), S["tubemat"]); q.add(ringm(.50, .44, .07, "z", 40, at=(0, 0, .06)), iron); q.add(ringm(.50, .44, .07, "z", 40, at=(0, 0, 1.0)), iron)
     def pool(n, bm, m, sm=True, ink=False): me = bpy.data.meshes.new("d"); bm.to_mesh(me); bm.free(); sm and me.shade_smooth(); me.materials.append(m); return [put("d", me, idx=None if ink else 0) for _ in range(n)]

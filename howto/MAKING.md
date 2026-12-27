@@ -4,13 +4,14 @@ Two topics a day, each in English, Hindi, Telugu and Kannada, all on the GetYr E
 
 ## Rules from the owner
 - Explain like a friendly human teacher: easy, detailed, 2 to 3 real-world examples. Correct physics.
+- The first line of every film (owner, 27 December 2026), one line only, in every language: "Come, let's build a gearbox!" The finished thing is shown working for that moment, then it puffs away and the build starts.
 - One continuous build: start from one simple thing, end by showing that thing again. Under 3 minutes.
 - Must look professional. No year labels, no category labels, no AI model names in pushed files.
 - Teachers: `TEACHER` in `studio.py` (all four chosen by the owner). Hindi uses feeling words like `[curious]`; Telugu and Kannada do not.
 - Films that pass the checks go up directly. Never delete uploads without the owner's clear yes. Paid generation is off.
 
 ## One topic
-1. `story_KEY.py` (lines, yellow words, sounds), `KEY.py` (`Movie`: everything is a function of time, tied to spoken words with `w(line, word)`), `words_KEY.py` (three translations with `word|event` tags in the English order, and `META` for the posts). Copy the shape of `fan`.
+1. `story_KEY.py` (lines, yellow words, sounds), `KEY.py` (`Movie`: everything is a function of time, tied to spoken words with `w(line, word)`), `words_KEY.py` (three translations with `word|event` tags in the English order, and `META` for the posts). Copy the shape of `gearbox`: `kit.py` has the bench, the mechanic, the cycle of shots, puffs, streams of dots, the jeep.
 2. `python howto/check_words.py KEY`
 3. In a work folder `$W/KEY` with links to `howto` and `ramayana`: `studio.py voice KEY --fake`, the same in `L_hi`, `L_te`, `L_kn` with `FILM_LANG`, then `tools/full.py`, `tools/caps.py`, and `tools/look.sh` pictures over the whole film. Needs Python with `bpy`.
 4. Push, then start `howto.yml` once per language (inputs `story`, `lang`). About an hour each, they queue.

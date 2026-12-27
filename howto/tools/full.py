@@ -6,7 +6,9 @@ from bpy import context
 T0=json.load(open('build/how/timeline.json')); look.reset(108,192,1); m=film.Movie(T0)
 for l in sys.argv[1:]:
     T=json.load(open(f'L_{l}/build/how/timeline.json')) if l!='en' else T0
-    m.tl={x["id"]:x for x in T["lines"]}; m.end=T["dur"]; m.motion(); pv=None; big=0
+    m.tl={x["id"]:x for x in T["lines"]}; m.end=T["dur"]; m.__dict__.pop("K",None)
+    if hasattr(m,"T"): m.T=np.arange(int(m.end/m.dt)+2)*m.dt
+    m.motion(); pv=None; big=0
     for i in range(0,int(T["dur"]*30),3):
         m.pose(i/30); c=context.scene.camera.location.copy()
         assert all(map(math.isfinite,c)); 
