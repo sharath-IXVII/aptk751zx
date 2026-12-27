@@ -72,6 +72,26 @@
      "posted": {}
     }
    }
+  },
+  {
+   "key": "fan",
+   "languages": {
+    "en": {
+     "url": "https://raw.githubusercontent.com/sharath-ixvii/aptk751zx/film-fan-en/reel.mp4",
+     "approved": true,
+     "posted": {}
+    },
+    "hi": {
+     "url": "https://raw.githubusercontent.com/sharath-ixvii/aptk751zx/film-fan-hi/reel.mp4",
+     "approved": true,
+     "posted": {}
+    },
+    "te": {
+     "url": "https://raw.githubusercontent.com/sharath-ixvii/aptk751zx/film-fan-te/reel.mp4",
+     "approved": true,
+     "posted": {}
+    }
+   }
   }
  ]
 }
