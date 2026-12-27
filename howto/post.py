@@ -21,17 +21,17 @@ def finished(f, lang): r = f["languages"][lang]; return r.get("done") or all(p i
 
 
 def due(s, now=None):
-    """(film, language) for a slot of today that has not been used, or None. A film that was only partly posted is finished first."""
+    """(film, language) for a slot of today that has not been used, or None. Between the times, a film that was only partly posted is finished."""
     if not s.get("live"): return None
     now = (now or dt.datetime.now(dt.timezone.utc)).astimezone(IST); ok = lambda f, l: f["languages"].get(l, {}).get("approved") and not finished(f, l)
-    for f in s["films"]:
-        for l in f["languages"]:
-            if ok(f, l) and started(f, l) and f["languages"][l].get("tries", 0) < 4: return f, l
     for t, l in SLOTS:   # a time stays open for four hours, in case the machines were busy; after that it is skipped, so posts never bunch up
         t0 = dt.datetime.combine(now.date(), t, IST)
         if t0 <= now < t0 + dt.timedelta(hours=4) and not any(l in f["languages"] and started(f, l) and dt.datetime.fromisoformat(started(f, l)) >= t0 for f in s["films"]):
             for f in s["films"]:
                 if ok(f, l) and not started(f, l): return f, l
+    for f in s["films"]:
+        for l in f["languages"]:
+            if ok(f, l) and started(f, l) and f["languages"][l].get("tries", 0) < 4 and now.isoformat() > f["languages"][l].get("busy", ""): return f, l
     return None
 
 
@@ -88,17 +88,37 @@ def facebook(path, lang, meta, rec, keep):
 def has(place, lang): return bool({"yt": key("YT_REFRESH_TOKEN", lang), "ig": key("IG_USER_ID", lang) and os.getenv("IG_ACCESS_TOKEN"), "fb": key("META_PAGE_ID", lang) and key("META_PAGE_TOKEN", lang)}[place])
 
 
-def post(s):
-    d = due(s)
+def git(*a): import subprocess; return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True).returncode == 0
+
+
+def keep(key_, lang, r, claim=False):
+    """Writes this one film's record on top of the newest state on GitHub, so other changes and late runs can never undo it. False if the film was claimed by another run."""
+    for i in range(6):
+        if not (git("fetch", "-q", "origin", "main") and git("reset", "-q", "--hard", "origin/main")): time.sleep(4); continue
+        s = load()
+        if claim and (lambda d: not d or (d[0]["key"], d[1]) != (key_, lang))(due(s)): return False
+        next(f for f in s["films"] if f["key"] == key_)["languages"][lang] = r; save(s); git("add", "state/films.json")
+        if git("diff", "--cached", "--quiet") or (git("commit", "-qm", f"Posting {key_} {lang}") and git("push", "-q", "origin", "HEAD:main")): return True
+        time.sleep(3 + 2 * i)
+    raise RuntimeError("GitHub did not take the record")
+
+
+def post():
+    """Claims the film on GitHub first and posts only after that; the record is saved again after every place."""
+    if not git("fetch", "-q", "origin", "main") or not git("reset", "-q", "--hard", "origin/main"): raise RuntimeError("no newest state")
+    s = load(); d = due(s)
     if not d: print("nothing is due"); return 0
     import httpx
-    f, lang = d; r = f["languages"][lang]; keep = lambda: save(s); r["started"] = started(f, lang) or dt.datetime.now(IST).isoformat(timespec="minutes"); r["tries"] = r.get("tries", 0) + 1; keep(); meta = importlib.import_module("words_" + f["key"]).META[lang]; bad = 0
-    done = r.setdefault("posted", {}); todo = [p for p in PLACES if p not in done and has(p, lang)]; path = Path(f"/tmp/{f['key']}-{lang}.mp4"); x = httpx.get(r["url"], follow_redirects=True, timeout=300); x.raise_for_status(); path.write_bytes(x.content)
+    f, lang = d; r = f["languages"][lang]; k = f["key"]; r["started"] = started(f, lang) or dt.datetime.now(IST).isoformat(timespec="minutes"); r["tries"] = r.get("tries", 0) + 1; r["busy"] = (dt.datetime.now(IST) + dt.timedelta(minutes=58)).isoformat(timespec="minutes")
+    if not keep(k, lang, r, claim=True): print("another run has this film"); return 0
+    meta = importlib.import_module("words_" + k).META[lang]; bad = 0; done = r.setdefault("posted", {}); todo = [p for p in PLACES if p not in done and has(p, lang)]
+    path = Path(f"/tmp/{k}-{lang}.mp4"); x = httpx.get(r["url"], follow_redirects=True, timeout=300); x.raise_for_status(); path.write_bytes(x.content)
     for p in todo:
-        try: done[p] = facebook(path, lang, meta, r, keep) if p == "fb" else {"yt": youtube, "ig": instagram}[p](path, lang, meta); keep(); print(f"{f['key']} {lang} {p}: posted", done[p])
-        except Exception as e: bad += 1; print(f"{f['key']} {lang} {p}: failed:", str(e)[:400])
-    if not bad: r["done"] = True
-    keep(); return bad
+        try: done[p] = facebook(path, lang, meta, r, lambda: keep(k, lang, r)) if p == "fb" else {"yt": youtube, "ig": instagram}[p](path, lang, meta)
+        except Exception as e: bad += 1; print(f"{k} {lang} {p}: failed:", str(e)[:400]); continue
+        print(f"{k} {lang} {p}: posted", done[p]); keep(k, lang, r)
+    r.pop("busy"); r.update(done=True) if not bad else None; keep(k, lang, r)
+    return bad
 
 
 if __name__ == "__main__":
@@ -106,4 +126,4 @@ if __name__ == "__main__":
     if what == "due": d = due(s); print(f"{d[0]['key']} {d[1]}" if d else "")
     elif what == "plan":
         for t, l in SLOTS: print(f"{t:%H:%M}", l, "| waiting:", ", ".join(f["key"] for f in s["films"] if f["languages"].get(l, {}).get("approved") and not started(f, l) and not finished(f, l)) or "nothing")
-    else: sys.exit(1 if post(s) else 0)
+    else: sys.exit(1 if post() else 0)

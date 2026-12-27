@@ -6,6 +6,9 @@ on:
         description: "Really post a short test Reel to Instagram"
         type: boolean
         default: false
+      film:
+        description: "Link of a finished film: test which way Instagram accepts it (publishes nothing)"
+        default: ""
 permissions:
   contents: write
 jobs:
@@ -21,4 +24,5 @@ jobs:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           GH_TOKEN: ${{ github.token }}
           PUBLISH: ${{ inputs.publish }}
-        run: python tools/ig_test.py
+          FILM: ${{ inputs.film }}
+        run: if [ -n "$FILM" ]; then python tools/ig_film_test.py "$FILM"; else python tools/ig_test.py; fi

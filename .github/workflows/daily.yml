@@ -10,6 +10,8 @@ jobs:
     timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
+        with: {ref: main}   # always the newest state, also when this run had to wait
+      - run: git config user.name bot; git config user.email bot@users.noreply.github.com
       - id: due
         run: k=$(python3 howto/post.py due); echo "key=$k" >> "$GITHUB_OUTPUT"; echo "due now - ${k:-nothing}"
       - if: steps.due.outputs.key != ''
@@ -36,8 +38,3 @@ jobs:
           META_PAGE_TOKEN_TE: "${{ secrets.META_PAGE_TOKEN_TE }}"
           META_PAGE_TOKEN_KN: "${{ secrets.META_PAGE_TOKEN_KN }}"
         run: python3 howto/post.py post
-      - if: always() && steps.due.outputs.key != ''
-        name: Remember what was posted
-        run: |
-          git config user.name bot; git config user.email bot@users.noreply.github.com; git add state/films.json
-          git diff --cached --quiet || { git commit -qm "Posted ${{ steps.due.outputs.key }}"; for i in 1 2 3 4; do git pull -q --rebase && git push -q && exit 0; sleep 5; done; exit 1; }
