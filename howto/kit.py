@@ -16,7 +16,7 @@ def pool(n, bm, m, sm=True, ink=False):
     me = bpy.data.meshes.new("d"); bm.to_mesh(me); bm.free(); sm and me.shade_smooth(); me.materials.append(m); return [put("d", me, idx=None if ink else 0) for _ in range(n)]
 
 
-POOLS = dict(puff=lambda: pool(90, _cloud(), mat("#fff3dc"), ink=True), steam=lambda: pool(24, _cloud(), mat("#f4f7f7", glow=.95)), smoke=lambda: pool(40, _cloud(), mat("#8d8790"), ink=True), dot=lambda: pool(70, ball(.034, sub=2), mat("#ffe14a", glow=1.2)), cool=lambda: pool(120, ball(.034, sub=2), mat("#59c8ff", glow=1.1)),
+POOLS = dict(dust=lambda: pool(170, ball(.024, sq=(1.3, .9, .8), sub=1), mat("#8f6b42")), puff=lambda: pool(90, _cloud(), mat("#fff3dc"), ink=True), steam=lambda: pool(24, _cloud(), mat("#f4f7f7", glow=.95)), smoke=lambda: pool(40, _cloud(), mat("#8d8790"), ink=True), dot=lambda: pool(70, ball(.034, sub=2), mat("#ffe14a", glow=1.2)), cool=lambda: pool(120, ball(.034, sub=2), mat("#59c8ff", glow=1.1)),
              drop=lambda: pool(130, ball(.034, sub=2), mat("#7fd2ff", glow=1.05)), warm=lambda: pool(70, ball(.034, sub=2), mat("#ff5b3a", glow=1.1)), wind=lambda: pool(60, ball(.5, sq=(1, .035, .035), sub=2), mat("#e6fbff", glow=1)), spark=lambda: pool(40, box(.11, .012, .012, 0), mat("#fff6b0", glow=1.2), False))
 
 

@@ -36,6 +36,10 @@ friction en
 friction hi
 friction te
 friction kn
+vacuum en
+vacuum hi
+vacuum te
+vacuum kn
 abs hi
 abs te
 abs kn

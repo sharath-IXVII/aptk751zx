@@ -23,6 +23,29 @@ def hay(S, at, r=1.35, h=2.0):
     q.add(b, st).pass_index = 0; return q
 
 
+
+def granny(S, at, turn, chair):
+    """The grandmother in her armchair; at = the seat. Fills S: gran, gh (head), garms, gm (three mouths: calm, smile, sneeze)."""
+    q = S["gran"] = Part(None, at); q.e.rotation_euler.z = turn; sari, edge, skin, hair, dark, wood = mat("#8c3f86"), mat("#f0b429"), mat("#8a5636"), mat("#e6e3de"), mat("#1d1a1c"), mat("#8a5a34", "wood"); d = lambda bm, m, at=(0, 0, 0), p=None, sm=True: q.add(bm, m, at, smooth=sm, parent=p)
+    d(cyl(.27, .62, "z", 24, r2=.19, bev=.05), sari, (0, 0, .33)); d(ball(.29, (.20, 0, .10), (1.25, 1.0, .62)), sari); d(cyl(.24, .50, "z", 24, r2=.21, bev=.03), sari, (.42, 0, -.20)); d(ringm(.262, .20, .05, "z", 28), edge, (.42, 0, -.42)); d(rod((.02, -.20, .16), (.12, .15, .64), .05, 12), edge); d(ringm(.19, .11, .08, "z", 24), edge, (0, 0, .64)); [d(ball(.075, (.62, s * .11, -.46), (1.5, .8, .6), sub=2), dark) for s in (-1, 1)]
+    H = S["gh"] = empty("gh", q.e, (0, 0, .92)); h = lambda bm, m, at=(0, 0, 0): d(bm, m, at, H); h(ball(.26, sq=(1, .95, 1)), skin); h(ball(.275, (-.045, 0, .055), (.98, 1.0, .98)), hair); h(ball(.13, (-.27, 0, .14)), hair)
+    for s in (-1, 1): h(ball(.036, (.245, s * .10, .02), (.6, 1, 1.2), sub=2), dark); h(ringm(.082, .066, .02, "x", 24), edge, (.285, s * .10, .02)); h(ball(.05, (.02, s * .265, -.03), sub=2), skin); h(ball(.02, (.03, s * .30, -.09), sub=2), edge)
+    h(rod((.29, -.03, .03), (.29, .03, .03), .010, 6), edge); h(ball(.035, (.285, 0, -.05), sub=2), mat("#7a4a2e")); h(ball(.018, (.262, 0, .115), (.5, 1, 1), sub=2), mat("#c0392b")); S["gm"] = []
+    h(box(.02, .10, .022, .006), mat("#f7efe4"), (.243, 0, -.13)); S["gm"].append(q.o[-1]); h(tube([Vector((.245 - .012 * abs(i) / 3, .030 * i, -.150 + .0055 * i * i)) for i in range(-3, 4)], .013, 8), mat("#f7efe4")); S["gm"].append(q.o[-1]); h(ball(.05, (.225, 0, -.135), (.6, 1, 1.1), sub=2), dark); S["gm"].append(q.o[-1]); S["garms"] = []
+    for s in (-1, 1): a = empty("ga", q.e, (.05, s * .22, .54)); S["garms"].append(a); d(rod((0, 0, 0), (.36, s * .06, -.20), .062, 10), sari, (0, 0, 0), a); d(ball(.07, (.40, s * .06, -.22), sub=2), skin, (0, 0, 0), a)
+    for g, p in ((box(.60, .74, .16, .05), (.08, 0, -.06)), (box(.16, .78, 1.05, .06), (-.30, 0, .32)), (box(.62, .14, .40, .05), (.06, -.42, .06)), (box(.62, .14, .40, .05), (.06, .42, .06))): d(g, chair, p, None, False)
+    [d(box(.07, .07, .36, .01), wood, (x, y, -.30), None, False) for x in (-.22, .30) for y in (-.36, .36)]
+
+
+def granny_lives(S, t, sneezes=(), smile=1e9):
+    """She breathes and nods; before a sneeze the head goes back, then forward at once."""
+    b = max([0] + [ramp(t, a - .55, a - .06) * (1 - ramp(t, a - .02, a + .06)) for a in sneezes]); f = max([0] + [ramp(t, a - .02, a + .07) * (1 - ramp(t, a + .25, a + .8)) for a in sneezes]); hp = ramp(t, smile, smile + .3)
+    S["gh"].rotation_euler = (.06 * hp * math.sin(t * 5), -.38 * b + .62 * f + .04 * math.sin(t * 1.6), .10 * math.sin(t * .8)); k = 2 if b > .3 or f > .2 else 1 if hp > .3 else 0
+    for i, a in enumerate(S["garms"]): a.rotation_euler = (0, -1.0 * max(b, f) - 1.3 * hp + .1 * hp * math.sin(t * 14 + i), (.42 if i else -.42) * -max(b, f))
+    if not S["gran"].o[0].hide_render:
+        for i, o in enumerate(S["gm"]): o.hide_render = i != k
+
+
 def rain(film, t, x, k=1, y0=-2.2, n=60):
     """Falling rain around x, and it is all in the pool "wind"."""
     film.F["wind"] = [((x - 3.2 + 6.4 * ((i * .618) % 1), y0 + 3.0 * ((i * .37) % 1), 4.6 * (1 - ((t * 1.9 + i * .271) % 1))), (.32 * k, .7, .7), (0, P / 2 - .12, 0)) for i in range(n)]
