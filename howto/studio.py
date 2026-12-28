@@ -59,13 +59,15 @@ def tl(): return json.loads((B / "timeline.json").read_text())
 
 def frames(story, share, size=(W, H), only=None):
     import bpy, cv2, look, world
-    T = tl(); n = int(T["dur"] * FPS); a, b = map(int, share.split("/")); s = look.reset(*size, 6); m = importlib.import_module(story.MODEL).Movie(T); (B / "f").mkdir(parents=True, exist_ok=True); cap = Captions(T, story, size)
+    T = tl(); n = int(T["dur"] * FPS); a, b = map(int, share.split("/")); film = getattr(story, "LOOK", None); s = look.reset(*size, 6); m = importlib.import_module(story.MODEL).Movie(T); (B / "f").mkdir(parents=True, exist_ok=True); cap = Captions(T, story, size)
+    if film: import real; real.stage(m, film, 10)
     todo = only or range(n * a // b, n * (a + 1) // b); g = np.random.default_rng(1).normal(0, 2.2, (size[1], size[0], 1)).astype(np.float32)   # paper grain
     for i in todo:
         p = B / "f" / f"{i:05d}.jpg"
         if p.exists() and not only: continue
         t0 = time.time(); hz = m.pose(i / FPS); s.render.filepath = str(B.resolve() / f"tmp{a}.exr"); bpy.ops.render.render(write_still=True)
-        x = look.ink(look.read(s.render.filepath), world.sky(*size, int(np.clip(hz, .02, 2) * size[1]), i / FPS)); x = brand(cap.lay(np.clip(x + g, 0, 255), i / FPS), size); cv2.imwrite(str(p), x.astype(np.uint8), [1, 95]); print("frame", i, round(time.time() - t0, 1), "s", flush=True)
+        x = real.finish(*real.read(s.render.filepath), film, i / FPS) if film else look.ink(look.read(s.render.filepath), world.sky(*size, int(np.clip(hz, .02, 2) * size[1]), i / FPS)) + g
+        x = brand(cap.lay(np.clip(x, 0, 255), i / FPS), size); cv2.imwrite(str(p), x.astype(np.uint8), [1, 95]); print("frame", i, round(time.time() - t0, 1), "s", flush=True)
 
 
 class Font:

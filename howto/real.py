@@ -8,7 +8,7 @@ import look
 from look import lin
 
 MOODS = {
- "rain": dict(top=(.030, .050, .105), low=(.17, .20, .27), power=2.3, sun=(.62, .72, .95), sun_e=1.5, sun_soft=25, mist=(.16, .20, .28), near=12, far=130, lift=(1.10, 1.0, .93), wet=True, lamps=True),
+ "rain": dict(top=(.030, .050, .105), low=(.17, .20, .27), power=1.35, sun=(.62, .72, .95), sun_e=.8, sun_soft=25, mist=(.115, .15, .225), near=12, far=130, lift=(1.10, 1.0, .93), wet=True, lamps=True),
  "day": dict(top=(.12, .30, .68), low=(.70, .80, .92), power=.85, sun=(1.0, .86, .66), sun_e=4.2, sun_soft=2.5, mist=(.55, .66, .78), near=35, far=420, lift=(.96, 1.0, 1.05), wet=False, lamps=False)}
 
 
@@ -16,7 +16,7 @@ def _pbr(m, key, wet):
     """Turns a painted material into a physical one, with the same colours."""
     cols, kind, scale, glow = key[:-3], key[-3], key[-2], key[-1]; t = m.node_tree; n, l = t.nodes, t.links; rp = next(x for x in n if x.type == "VALTORGB"); no = next(x for x in n if x.type == "TEX_NOISE"); out = next(x for x in n if x.type == "OUTPUT_MATERIAL")
     if glow and glow >= .7:
-        e = next(x for x in n if x.type == "EMISSION"); e.inputs["Strength"].default_value = 3.2 * glow; return
+        e = next(x for x in n if x.type == "EMISSION"); e.inputs["Strength"].default_value = 1.6 * glow; return
     b = n.new("ShaderNodeBsdfPrincipled"); l.new(rp.outputs[0], b.inputs["Base Color"]); single = len(cols) == 1; c = np.array(lin(cols[0])[:3]); grey = c.max() - c.min() < .12
     if kind == "metal" and single: b.inputs["Metallic"].default_value = .92 if c.max() > .12 or not grey else .5; b.inputs["Roughness"].default_value = .28 if c.max() > .3 else .38
     elif kind == "paint" and single and c.max() > .35 and not grey: b.inputs["Roughness"].default_value = .38; b.inputs["Coat Weight"].default_value = 1; b.inputs["Coat Roughness"].default_value = .06
@@ -46,6 +46,8 @@ def streak():
 def stage(film, mood, spp=24):
     M = MOODS[mood]; s = bpy.context.scene; c = s.cycles; c.samples = spp; c.use_denoising = True; c.denoiser = "OPENIMAGEDENOISE"; c.max_bounces = 5; c.diffuse_bounces = 2; c.glossy_bounces = 3; c.transparent_max_bounces = 8; c.use_adaptive_sampling = True; c.adaptive_threshold = .04; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 4; s.render.film_transparent = False
     for key, m in list(look._m.items()): _pbr(m, key, M["wet"])
+    for o in film.pools.get("dot", [])[:1]:   # flying straw and marks shine less
+        m = o.data.materials[0]; next(x for x in m.node_tree.nodes if x.type == "EMISSION").inputs["Strength"].default_value = 1.1
     # the sky as a light
     w = bpy.data.worlds.new("sky"); s.world = w; w.use_nodes = True; n, l = w.node_tree.nodes, w.node_tree.links; bg = next(x for x in n if x.type == "BACKGROUND"); tc = n.new("ShaderNodeTexCoord"); sep = n.new("ShaderNodeSeparateXYZ"); rp = n.new("ShaderNodeValToRGB"); cl = n.new("ShaderNodeTexNoise"); mx = n.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "SOFT_LIGHT"
     l.new(tc.outputs["Generated"], sep.inputs[0]); l.new(sep.outputs["Z"], rp.inputs[0]); rp.color_ramp.elements[0].position, rp.color_ramp.elements[1].position = .0, .55; rp.color_ramp.elements[0].color, rp.color_ramp.elements[1].color = (*M["low"], 1), (*M["top"], 1); mp = n.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1.6, 1.6, 6); l.new(tc.outputs["Generated"], mp.inputs[0]); l.new(mp.outputs[0], cl.inputs[0]); cl.inputs["Detail"].default_value = 6
@@ -55,7 +57,7 @@ def stage(film, mood, spp=24):
         wm = water()
         for o in film.S["wet"].o if "wet" in film.S else (): o.data.materials.clear(); o.data.materials.append(wm)
         dm, sm = drops(), streak()
-        for k, m, q in (("cool", dm, (.55, .55, .55)), ("wind", sm, (1.25, .30, .30))):
+        for k, m, q in (("drop", dm, (.55, .55, .55)), ("wind", sm, (1.25, .30, .30))):
             for me in {o.data for o in film.pools.get(k, [])}: me.materials.clear(); me.materials.append(m); me.transform(__import__("mathutils").Matrix.Diagonal((*q, 1)))
     for o in s.objects:   # softer leaves
         if o.type == "MESH" and o.name.startswith("crown") and not o.get("soft"): o.data.shade_smooth(); o["soft"] = 1
@@ -64,10 +66,10 @@ def stage(film, mood, spp=24):
         for i in range(-8, 9):
             x = 5.6 * i + 1.6; look.obj("lamp", look.cyl(.055, 4.0, "z", 14, at=(0, 0, 2.0)), iron, at=(x, 3.5, 0)); look.obj("lamp", look.rod((0, 0, 3.95), (0, -.9, 4.15), .04, 10), iron, at=(x, 3.5, 0)); look.obj("lamp", look.box(.22, .46, .09, .02, at=(0, -1.0, 4.18)), iron, at=(x, 3.5, 0)); look.obj("bulb", look.box(.17, .38, .03, 0, at=(0, -1.0, 4.12)), bulb, at=(x, 3.5, 0))
             L = bpy.data.lights.new("street", "SPOT"); L.energy = 900; L.color = (1, .60, .27); L.spot_size = math.radians(125); L.spot_blend = .8; L.shadow_soft_size = .2; o = bpy.data.objects.new("street", L); s.collection.objects.link(o); o.location = (x, 2.5, 4.05)
-        L = bpy.data.lights.new("face", "AREA"); L.energy = 260; L.color = (1, .80, .58); L.size = 3; o = bpy.data.objects.new("face", L); s.collection.objects.link(o); o.parent = s.camera; o.location = (-2.6, 2.2, -1.0); o.rotation_euler = (math.radians(-22), math.radians(-24), 0)
+        L = bpy.data.lights.new("face", "AREA"); L.energy = 230; L.color = (1, .80, .58); L.size = 3; o = bpy.data.objects.new("face", L); s.collection.objects.link(o); o.parent = s.camera; o.location = (-2.6, 2.2, -1.0); o.rotation_euler = (math.radians(-22), math.radians(-24), 0)
     if M["lamps"] and "car" in film.S:   # head lamps and tail lamps that really shine
         for sd in (-1, 1):
-            L = bpy.data.lights.new("head", "SPOT"); L.energy = 1500; L.color = (1, .82, .55); L.spot_size = math.radians(62); L.spot_blend = .7; L.shadow_soft_size = .08; o = bpy.data.objects.new("head", L); s.collection.objects.link(o); o.parent = film.S["car"].e; o.location = (1.95, sd * .56, 1.05); o.rotation_euler = (0, math.radians(-90 + 9), 0)
+            L = bpy.data.lights.new("head", "SPOT"); L.energy = 420; L.color = (1, .82, .55); L.spot_size = math.radians(62); L.spot_blend = .7; L.shadow_soft_size = .08; o = bpy.data.objects.new("head", L); s.collection.objects.link(o); o.parent = film.S["car"].e; o.location = (1.95, sd * .56, 1.05); o.rotation_euler = (0, math.radians(-90 + 9), 0)
             q = bpy.data.lights.new("tail", "POINT"); q.energy = 16; q.color = (1, .08, .04); q.shadow_soft_size = .06; o = bpy.data.objects.new("tail", q); s.collection.objects.link(o); o.parent = film.S["car"].e; o.location = (-2.1, sd * .66, .95)
             me = look.obj("tl", look.box(.05, .22, .12, .01), look.mat("#ff2a18", glow=1.31), parent=film.S["car"].e, at=(-2.0, sd * .66, .95)); me.data.materials[0].node_tree.nodes["Emission"].inputs["Strength"].default_value = 5
 

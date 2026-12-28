@@ -8,7 +8,7 @@ N = 24                                             # teeth
 
 
 class Movie(Film, Arrows):
-    USE = ("puff", "dot", "cool", "warm", "wind", "smoke", "spark")
+    USE = ("puff", "dot", "cool", "drop", "warm", "wind", "smoke", "spark")
     def build(self):
         S, c = self.S, self.c; iron, dark, steel, light, brass, orange, white, red = (c[k] for k in "iron dark steel light brass orange white red".split()); P_ = lambda k, at=(0, 0, 0): S.setdefault(k, Part(None, at)); S["bench"] = self.bench((0, Y), 1.4); self.arrows()
         jeep(S); cow(S); hay(S, (HX, .1, 0)); S["wet"] = Part(None); S["wet"].add(box(70, 3.7, .012, 0, at=(0, 0, .082)), mat(["#5a86a0", "#6c9ab4", "#82b0c8"], "ground", 1.4))
@@ -72,7 +72,7 @@ class Movie(Film, Arrows):
             for i, e in enumerate(S["wh"]): e.rotation_euler = (0, self.at(self.R1, t) / .46, stw if i < 2 else 0)
             z = t - hi; S["car"].e.rotation_euler.y = .03 * ramp(t, self.bp, self.bp + .3) * (1 - ramp(t, hi, hi + .3)) + (.10 * math.exp(-z * 3) * math.sin(z * 14) if z > 0 else 0)
             lp = ramp(t, self.cj, self.cj + .55); S["cow"].e.location = (self.COW, .15 + 2.5 * lp, .95 * math.sin(P * lp)); S["cow"].e.rotation_euler.z = -.5 * lp; cow_lives(S, t); cam = self.COW if cw <= t < self.bp - .1 else x; S["wet"].e.location.x = cam; rain(self, t, cam + 1)
-            if t < hi + .3: F["cool"] += [((x + sx - .15 - 1.0 * u, -.95 - (.2 + .7 * ((i * .37) % 1)) * u, .12 + 1.3 * u * (1 - u) * (.4 + (i * .53) % 1)), 1.7 * (1 - u) ** .4 * min(1, v / 3), (0, 0, 0)) for i in range(90) for sx in [1.2 if i % 2 else -1.25] for u in [(t * 1.7 + i * .618) % 1]]
+            if t < hi + .3: F["drop"] += [((x + sx - .15 - 1.0 * u, -.95 - (.2 + .7 * ((i * .37) % 1)) * u, .12 + 1.3 * u * (1 - u) * (.4 + (i * .53) % 1)), 1.7 * (1 - u) ** .4 * min(1, v / 3), (0, 0, 0)) for i in range(90) for sx in [1.2 if i % 2 else -1.25] for u in [(t * 1.7 + i * .618) % 1]]
             S["hay"].e.location = (HX + .16 * ramp(t, hi, hi + .15), .1, 0); S["hay"].e.rotation_euler.y = .06 * ramp(t, hi, hi + .15); S["cap"].show(1 if t > hi + .15 else 0)
             if 0 < z < 1.6: F["dot"] += [((HX - 1.2 + 2.0 * math.cos(i * 2.4) * k * z, -.4 - 1.2 * abs(math.sin(i * 1.7)) * z, 1.4 + (2.6 + 1.6 * math.sin(i * i)) * z - 3.4 * z * z), 1.1 * max(0, 1 - z / 1.6), (0, 0, 0)) for i in range(60) for k in [.4 + (i * .37) % 1]]; self.puff((1.6, -.6, 1.2), hi, 1.3, 12)
             self.moods(t, (hi + .9,), (w("hay", "why") - .1,))
@@ -81,7 +81,7 @@ class Movie(Film, Arrows):
             x = self.at(self.X2, t); self.fx = x; S["car"].show(1); S["wet"].show(1); S["wet"].e.location.x = x; self.drive(t, x, 1.5); S["car"].e.location.y = 0; S["car"].e.rotation_euler.y = S["car"].e.rotation_euler.z = 0; sl = ramp(t, self.lk, self.lk + .2); s0 = w("why", "steer") - .5; sr = -.55 * ramp(t, s0, s0 + .4); X = x + 1.2
             for i, e in enumerate(S["wh"]): e.rotation_euler = (0, self.at(self.R2, t) / .46, sr if i < 2 else 0)
             ho = ramp(t, w("why", "holds") - .3, w("why", "holds")) * (1 - sl); F["dot"] += [((X - .20 + .10 * i, -1.06, .10), 1.5 * ho * (1 + .15 * math.sin(t * 8 + i)), (0, 0, 0)) for i in range(5)]
-            F["cool"] += [((X + .45 - 1.5 * u, -1.08 - .12 * math.sin(i * 2.4), .10 + .05 * math.sin(i)), 1.5 * sl * math.sin(P * u) ** .5, (0, 0, 0)) for i in range(40) for u in [(t * 1.5 + i * .618) % 1]]; self.point(1, (X + .30, -1.35, .42), (.95, 0, 0), ramp(t, w("why", "slides") - .3, w("why", "slides"))); self.point(0, (X + .32, -1.10, .95), (.72, -.48, 0), ramp(t, s0 + .1, s0 + .5)); self.moods(t)
+            F["drop"] += [((X + .45 - 1.5 * u, -1.08 - .12 * math.sin(i * 2.4), .10 + .05 * math.sin(i)), 1.5 * sl * math.sin(P * u) ** .5, (0, 0, 0)) for i in range(40) for u in [(t * 1.5 + i * .618) % 1]]; self.point(1, (X + .30, -1.35, .42), (.95, 0, 0), ramp(t, w("why", "slides") - .3, w("why", "slides"))); self.point(0, (X + .32, -1.10, .95), (.72, -.48, 0), ramp(t, s0 + .1, s0 + .5)); self.moods(t)
         # a foot that pumps
         if ft <= t < rg:
             ks = [w("foot", "press"), w("foot", "leave"), w("foot", "press", 1), w("foot", "leave", 1)]; a = ramp(t, ks[0] - .1, ks[0] + .1) * (1 - ramp(t, ks[1] - .1, ks[1] + .1)) + ramp(t, ks[2] - .1, ks[2] + .1) * (1 - ramp(t, ks[3] - .1, ks[3] + .1)); s0 = w("foot", "idea"); a += (.5 - .5 * math.cos(5 * (t - s0))) * (t > s0); self.pedals(t, a); self.moods(t, (w("foot", "idea") - .1,), (w("foot", "slow") - .2,))
@@ -100,7 +100,7 @@ class Movie(Film, Arrows):
             x, y, v, a = (self.at(k, t) for k in (self.X3, self.Y3, self.V3, self.A3)); S["car"].show(1); S["wet"].show(1); S["cow"].show(1); self.fx = x; self.drive(t, x, v); S["wet"].e.location.x = x; S["car"].e.location.y = y; S["car"].e.rotation_euler = (0, .02 * math.sin(t * 40) * ramp(t, self.pr, self.pr + .2) * (1 - ramp(t, self.ar, self.ar + .5)), a); S["cow"].e.location = (self.COW, .15, 0); S["cow"].e.rotation_euler.z = 0; cow_lives(S, t)
             for i, e in enumerate(S["wh"]): e.rotation_euler = (0, x / .46, .9 * (self.at(self.A3, t + .2) - a) + .5 * a if i < 2 else 0)
             k = ramp(t, self.ar - .3, self.ar + .4); S["ch"].rotation_euler.z = lerp(-.5, .9, k) ; rain(self, t, (self.COW if t > self.pr else x) + .6, y0=-3.4)
-            F["cool"] += [((x + sx - .15 - .9 * u, y - .95 - (.2 + .5 * ((i * .37) % 1)) * u, .12 + 1.0 * u * (1 - u) * (.4 + (i * .53) % 1)), 1.5 * (1 - u) ** .4, (0, 0, 0)) for i in range(70) for sx in [1.2 if i % 2 else -1.25] for u in [(t * 1.7 + i * .618) % 1]]; self.moods(t, (self.ar + .5,))
+            F["drop"] += [((x + sx - .15 - .9 * u, y - .95 - (.2 + .5 * ((i * .37) % 1)) * u, .12 + 1.0 * u * (1 - u) * (.4 + (i * .53) % 1)), 1.5 * (1 - u) ** .4, (0, 0, 0)) for i in range(70) for sx in [1.2 if i % 2 else -1.25] for u in [(t * 1.7 + i * .618) % 1]]; self.moods(t, (self.ar + .5,))
         if en <= t < fin: s0 = w("end", "shakes") - .2; k = ramp(t, s0, s0 + .2); self.pedals(t, .75 * ramp(t, en + .1, en + .5) + .10 * k * math.sin(t * 34)); self.moods(t, (w("end", "saving") - .1,))
         if t >= fin: S["ring"].pop(t, fin + .05); S["post"].show(1); S["ring"].e.rotation_euler.y = 1.2 * (t - fin); self.moods(t, (fin + .3,))
 

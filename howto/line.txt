@@ -20,9 +20,6 @@ brake hi
 brake te
 brake kn
 abs en
-abs hi
-abs te
-abs kn
 gravity en
 gravity hi
 gravity te
@@ -39,4 +36,7 @@ friction en
 friction hi
 friction te
 friction kn
+abs hi
+abs te
+abs kn
 again 52126529343   long car

@@ -17,7 +17,7 @@ def pool(n, bm, m, sm=True, ink=False):
 
 
 POOLS = dict(puff=lambda: pool(90, _cloud(), mat("#fff3dc"), ink=True), steam=lambda: pool(24, _cloud(), mat("#f4f7f7", glow=.95)), smoke=lambda: pool(40, _cloud(), mat("#8d8790"), ink=True), dot=lambda: pool(70, ball(.034, sub=2), mat("#ffe14a", glow=1.2)), cool=lambda: pool(120, ball(.034, sub=2), mat("#59c8ff", glow=1.1)),
-             warm=lambda: pool(70, ball(.034, sub=2), mat("#ff5b3a", glow=1.1)), wind=lambda: pool(60, ball(.5, sq=(1, .035, .035), sub=2), mat("#e6fbff", glow=1)), spark=lambda: pool(40, box(.11, .012, .012, 0), mat("#fff6b0", glow=1.2), False))
+             drop=lambda: pool(130, ball(.034, sub=2), mat("#7fd2ff", glow=1.05)), warm=lambda: pool(70, ball(.034, sub=2), mat("#ff5b3a", glow=1.1)), wind=lambda: pool(60, ball(.5, sq=(1, .035, .035), sub=2), mat("#e6fbff", glow=1)), spark=lambda: pool(40, box(.11, .012, .012, 0), mat("#fff6b0", glow=1.2), False))
 
 
 class Film:
