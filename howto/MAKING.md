@@ -5,6 +5,7 @@ Two topics a day, each in English, Hindi, Telugu and Kannada, all on the GetYr E
 ## Rules from the owner
 - Explain like a friendly human teacher: easy, detailed, 2 to 3 real-world examples. Correct physics.
 - The first line of every film (owner, 27 December 2026), one line only, in every language: "Come, let's build a gearbox!" The finished thing is shown working for that moment, then it puffs away and the build starts.
+- **Every film is a story from real life** (owner, 28 December 2026: "target real world applications story make it a story"). A person (Raju, or his grandmother, a farmer, a nurse ...) has a real problem in a real place; it goes wrong; we ask why; the machine is built part by part to solve exactly that; the same place comes back and now it works; the end names where the viewer meets it today. The person is seen in the pictures, not only heard. A topic from far away (particle collider) is told through what it does for people (treating a tumour). `abs.py` is the pattern.
 - One continuous build: start from one simple thing, end by showing that thing again. Under 3 minutes.
 - Must look professional. No year labels, no category labels, no AI model names in pushed files.
 - Teachers: `TEACHER` in `studio.py` (all four chosen by the owner). Hindi uses feeling words like `[curious]`; Telugu and Kannada do not.

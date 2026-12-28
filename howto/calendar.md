@@ -10,8 +10,8 @@ Each film is made in English, Hindi, Telugu and Kannada. Order and topics can ch
 | 4 | washing machine | transistor |
 | 5 | gravity | disc brake |
 | 6 | geyser | diode |
-| 7 | friction | particle collider |
-| 8 | ABS brake | vacuum cleaner |
+| 7 | friction | ABS brake |
+| 8 | vacuum cleaner | particle collider |
 | 9 | microchip | magnet |
 | 10 | ATM | wheel |
 | 11 | electron microscope | airbag |
