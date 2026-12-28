@@ -27,4 +27,12 @@ geyser en
 geyser hi
 geyser te
 geyser kn
+diode en
+diode hi
+diode te
+diode kn
+friction en
+friction hi
+friction te
+friction kn
 again 52126529343   long car
