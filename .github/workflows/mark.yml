@@ -1,0 +1,16 @@
+name: Name on finished reels
+on:
+  workflow_dispatch:
+    inputs:
+      films: {description: "gearbox:en clutch:hi ...", required: true}
+permissions: {contents: write}
+concurrency: {group: mark, cancel-in-progress: false}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y -qq ffmpeg >/dev/null; pip install -q --break-system-packages numpy pillow
+      - env: {FILMS: "${{ inputs.films }}"}
+        run: git config user.name bot; git config user.email bot@users.noreply.github.com; python3 howto/tools/mark.py $FILMS

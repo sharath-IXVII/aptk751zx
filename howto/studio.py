@@ -65,7 +65,7 @@ def frames(story, share, size=(W, H), only=None):
         p = B / "f" / f"{i:05d}.jpg"
         if p.exists() and not only: continue
         t0 = time.time(); hz = m.pose(i / FPS); s.render.filepath = str(B.resolve() / f"tmp{a}.exr"); bpy.ops.render.render(write_still=True)
-        x = look.ink(look.read(s.render.filepath), world.sky(*size, int(np.clip(hz, .02, 2) * size[1]), i / FPS)); x = cap.lay(np.clip(x + g, 0, 255), i / FPS); cv2.imwrite(str(p), x.astype(np.uint8), [1, 95]); print("frame", i, round(time.time() - t0, 1), "s", flush=True)
+        x = look.ink(look.read(s.render.filepath), world.sky(*size, int(np.clip(hz, .02, 2) * size[1]), i / FPS)); x = brand(cap.lay(np.clip(x + g, 0, 255), i / FPS), size); cv2.imwrite(str(p), x.astype(np.uint8), [1, 95]); print("frame", i, round(time.time() - t0, 1), "s", flush=True)
 
 
 class Font:
@@ -74,6 +74,21 @@ class Font:
     def split(self, w): c = w.rstrip(".,?!"); return c, w[len(c):]
     def getlength(self, s): return sum(self.f.getlength(c) + self.p.getlength(p) for c, p in map(self.split, s.split(" "))) + self.f.getlength(" ") * s.count(" ")
     def text(self, d, xy, w, **k): c, p = self.split(w); d.text(xy, c, font=self.f, **k); p and d.text((xy[0] + self.f.getlength(c), xy[1]), p, font=self.p, **k)
+
+
+NAME = "GetYr_ENT"      # stands at the top left of every reel, all the time (owner, 28 December 2026)
+
+
+def brand_image(size):
+    """The name as a see-through picture (RGBA) of the whole frame."""
+    from PIL import Image, ImageDraw, ImageFont, ImageFilter
+    k = size[1] / 1920; f = ImageFont.truetype(str(HERE / "fonts/poppins-700.ttf"), int(46 * k)); p = (48 * k, 150 * k); sh, im = Image.new("RGBA", size), Image.new("RGBA", size)
+    ImageDraw.Draw(sh).text((p[0], p[1] + 3 * k), NAME, font=f, fill=(20, 14, 16, 170), anchor="ls", stroke_width=max(1, int(4 * k)), stroke_fill=(20, 14, 16, 170)); ImageDraw.Draw(im).text(p, NAME, font=f, fill=(255, 255, 255, 235), anchor="ls"); sh = sh.filter(ImageFilter.GaussianBlur(4 * k)); sh.alpha_composite(im); return sh
+
+
+def brand(x, size, _c={}):
+    if size not in _c: a = np.asarray(brand_image(size)).astype(np.float32); y1 = int(190 * size[1] / 1920); _c[size] = (y1, a[:y1, :, 2::-1], a[:y1, :, 3:] / 255)
+    y1, rgb, al = _c[size]; x[:y1] = x[:y1] * (1 - al) + rgb * al; return x
 
 
 class Captions:
