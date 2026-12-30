@@ -495,11 +495,11 @@
      },
      "started": "2026-12-30T20:30+05:30",
      "tries": 1,
-     "busy": "2026-12-30T21:28+05:30",
      "fb_state": {
       "fb_vid": "2349115002540191",
       "fb": "2349115002540191"
-     }
+     },
+     "done": true
     },
     "te": {
      "url": "https://raw.githubusercontent.com/sharath-IXVII/aptk751zx/film-transistor-te/reel.mp4",
