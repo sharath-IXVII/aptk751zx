@@ -6,7 +6,7 @@ EN: one row per line, "id| Come, let's build a *pulley! ~.4": *word is yellow, ~
 META: four rows "title | text", then a row of hashtags. SND (optional): "line.word:clank*1.2 ride>stop:motor". Every event that the scene uses gets a small sound by itself."""
 import importlib, math, re
 from pathlib import Path
-REF = re.compile(r'"([a-z][a-z0-9]*)(?:\.([a-z0-9\']+))?(?:#(\d))?([+-][\d.]+)?"')
+REF = re.compile(r'"([a-z][a-z0-9]*)(?:\.([a-z0-9\']+))?(?:#(\d))?((?:[+-][\d.]+)*)"')
 ENG = {}   # the English words of the film: a word without a tag gets its time from its place between tagged ones
 bare = lambda w: w.strip(".,?!*").lower()
 
@@ -40,7 +40,7 @@ def when(tl, ref):
         else:
             at = [i for i, x in enumerate(e) if x == m[2]][n]; known = [(-.01, l["words"][0][1])] + [(e.index(w[3]), w[1]) for w in l["words"] if w[3] in e] + [(len(e), l["words"][-1][2])]
             a = max((k for k in known if k[0] <= at), key=lambda k: k[0]); b = min((k for k in known if k[0] > at), key=lambda k: k[0]); t = a[1] + max(0, b[1] - a[1]) * (at - a[0]) / (b[0] - a[0])
-    return t + float(m[4] or 0)
+    return t + sum(map(float, re.findall(r"[+-][\d.]+", m[4])))
 
 
 def sounds(file, tl, snd):
