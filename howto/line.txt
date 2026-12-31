@@ -154,4 +154,12 @@ waterclock en
 waterclock hi
 waterclock te
 waterclock kn
+cloud en
+cloud hi
+cloud te
+cloud kn
+keyboard en
+keyboard hi
+keyboard te
+keyboard kn
 again 52126529343   long car
