@@ -633,11 +633,11 @@
      },
      "started": "2026-12-31T20:30+05:30",
      "tries": 1,
-     "busy": "2026-12-31T21:28+05:30",
      "fb_state": {
       "fb_vid": "1586456386671796",
       "fb": "1586456386671796"
-     }
+     },
+     "done": true
     },
     "te": {
      "url": "https://raw.githubusercontent.com/sharath-IXVII/aptk751zx/film-gravity-te/reel.mp4",
