@@ -134,4 +134,12 @@ remote en
 remote hi
 remote te
 remote kn
+detector en
+detector hi
+detector te
+detector kn
+battery en
+battery hi
+battery te
+battery kn
 again 52126529343   long car

@@ -21,6 +21,15 @@ Two topics a day, each in English, Hindi, Telugu and Kannada, all on the GetYr E
 5. Nothing more to do: every hour `auto.py` checks each finished film (length, black, frozen, silent parts, loudness, how clearly each line was understood) and puts the good ones into the posting line. A film that fails is written to `state/rejected.json` with the reason: repair it, take its number out of that file or render again. Because nobody has to look at the finished film, the test pictures of step 3 must cover every scene.
 6. By hand, when a closer look is wanted: `tools/get.sh KEY LANG RUN` (two picture sheets, sound level, `voice.txt`), then `tools/approve.sh KEY LANG` and push `state/films.json`.
 
+## A quick film (the normal way since 31 December 2026)
+One file per topic, `story_KEY.py`: words in 4 languages, title and tags, sounds, and `scene(m, g)`. No other file is needed. Good patterns: `story_lightning.py` (outdoors), `story_battery.py` (room and cut-open things), `story_ear.py` (waves).
+- `topic.py` reads the words (a star makes a word yellow; `word|tag` = the English word it stands for; comma or stop BEFORE the bar; `[curious]`, `[excited]` in Hindi only; only the first time a word is spoken can be a tag). `quick.py` says on top what a scene can do. `props.py` has people, places and ready-made things.
+- Test: `bash howto/tools/go.sh KEY` (words, test voices, whole film in 4 languages, pictures in `$W/KEY/sheet.jpg`), at most two at the same time; after a small change `bash howto/tools/p.sh 200 KEY` (one picture per line). Look at every picture: things cut off at the edge, hidden behind the words, people looking away, a thing that is there too early.
+- Bench: the visible width is about .45 x distance, so things 2.4 wide need a distance of 6.
+- Push and line up: `bash howto/tools/add.sh KEY KEY` (adds the four languages above the long film).
+- `line.py` gives a failed film one more try by itself; `new RUN KEY LANG` in `line.txt` makes one again after a repair.
+- Goal: about 90 days (180 topics) in stock. Topics come from `calendar.md`; one is made when `story_KEY.py` exists.
+
 ## Posting
 `daily.yml` starts every hour from cron-job.org and runs `post.py`. Each language has its own two times a day; the next approved film of that language goes up, and `state/films.json` records what was posted, so nothing goes up twice. A film that was only partly posted is tried again, four times at most. If a language ever gets its own channel, add the same keys with `_HI`, `_TE` or `_KN` as GitHub secrets.
 
