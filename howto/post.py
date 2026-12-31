@@ -120,7 +120,7 @@ def post():
     if not d: print("nothing is due"); return 0
     f, lang = d; r = f["languages"][lang]; k = f["key"]; r["started"] = started(f, lang) or dt.datetime.now(IST).isoformat(timespec="minutes"); r["tries"] = r.get("tries", 0) + 1; r["busy"] = (dt.datetime.now(IST) + dt.timedelta(minutes=58)).isoformat(timespec="minutes")
     if not keep(k, lang, r, claim=True): print("another run has this film"); return 0
-    meta = importlib.import_module("words_" + k).META[lang]; bad = 0; done = r.setdefault("posted", {}); todo = [p for p in PLACES if p not in done and has(p, lang)]
+    meta = importlib.import_module("topic").words(k).META[lang]; bad = 0; done = r.setdefault("posted", {}); todo = [p for p in PLACES if p not in done and has(p, lang)]
     path = Path(f"/tmp/{k}-{lang}.mp4")
     for p in todo:
         try:

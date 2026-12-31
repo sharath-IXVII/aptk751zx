@@ -50,4 +50,16 @@ new 52726565622 abs te
 new 52765395054 abs kn
 new 52469416920 geyser te
 new 52536480167 diode te
+wheel en
+wheel hi
+wheel te
+wheel kn
+pulley en
+pulley hi
+pulley te
+pulley kn
+airbag en
+airbag hi
+airbag te
+airbag kn
 again 52126529343   long car

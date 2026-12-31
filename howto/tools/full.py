@@ -3,7 +3,7 @@ import sys,os; sys.path[:0]=[*(lambda h:[str(h),str(h.parent/'ramayana')])(__imp
 import look,json,importlib,effects,numpy as np,math
 k=sys.argv.pop(1); film=importlib.import_module(importlib.import_module("story_"+k).MODEL); st=importlib.import_module("story_"+k)
 from bpy import context
-T0=json.load(open('build/how/timeline.json')); look.reset(108,192,1); m=film.Movie(T0)
+T0=json.load(open('build/how/timeline.json')); look.reset(108,192,1); m=film.Movie(*(T0,st)[:1+hasattr(st,"scene")])
 for l in sys.argv[1:]:
     T=json.load(open(f'L_{l}/build/how/timeline.json')) if l!='en' else T0
     m.tl={x["id"]:x for x in T["lines"]}; m.end=T["dur"]; m.__dict__.pop("K",None)

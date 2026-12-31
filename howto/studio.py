@@ -14,7 +14,7 @@ TEACHER = {"en": dict(voice="af_heart", speed=1.06), "hi": "Ritvik", "te": "Jahn
 def script(story):
     """-> id, clean text, silence after, [(event word or "", yellow?)] for every spoken word"""
     if LANG == "en": return [(i, t, gap, [((k := w.strip(".,?!").lower()), k in story.YELLOW) for w in t.split()]) for i, t, gap in story.LINES]
-    tr = importlib.import_module("words_" + story.__name__[6:]).WORDS[LANG]; out = []
+    tr = __import__("topic").words(story.__name__[6:]).WORDS[LANG]; out = []
     for i, _, gap in story.LINES:
         ws = [(w.split("|")[0].lstrip("*"), w.split("|")[1] if "|" in w else "", w[0] == "*") for w in tr[i].split() if w[0] != "["]; out.append((i, " ".join(w[0] for w in ws), gap, [w[1:] for w in ws]))
     return out
@@ -39,7 +39,7 @@ TEMPO = {"hi": 1.08, "te": 1.08, "kn": 1.10}   # feeling makes the voice slower;
 def speak(story, share):
     """Hindi, Telugu, Kannada: records this machine's share -> build/how/lines/ID.wav and ID.json. Lines that belong together are said in one breath."""
     import soundfile as sf, voices
-    tr = importlib.import_module("words_" + story.__name__[6:]).WORDS[LANG]; n, of = map(int, share.split("/")); (B / "lines").mkdir(parents=True, exist_ok=True); groups = [[]]
+    tr = __import__("topic").words(story.__name__[6:]).WORDS[LANG]; n, of = map(int, share.split("/")); (B / "lines").mkdir(parents=True, exist_ok=True); groups = [[]]
     for x in script(story):
         if len(groups[-1]) == 2 or (groups[-1] and groups[-1][-1][2] > .3): groups.append([])
         groups[-1].append(x)
@@ -59,14 +59,15 @@ def tl(): return json.loads((B / "timeline.json").read_text())
 
 def frames(story, share, size=(W, H), only=None):
     import bpy, cv2, look, world
-    T = tl(); n = int(T["dur"] * FPS); a, b = map(int, share.split("/")); film = getattr(story, "LOOK", None); s = look.reset(*size, 6); m = importlib.import_module(story.MODEL).Movie(T); (B / "f").mkdir(parents=True, exist_ok=True); cap = Captions(T, story, size)
+    T = tl(); n = int(T["dur"] * FPS); a, b = map(int, share.split("/")); film = getattr(story, "LOOK", None); s = look.reset(*size, 6); m = importlib.import_module(story.MODEL).Movie(*(T, story)[:1 + hasattr(story, "scene")]); (B / "f").mkdir(parents=True, exist_ok=True); cap = Captions(T, story, size)
     if film: import real; real.stage(m, film, 10)
     todo = only or range(n * a // b, n * (a + 1) // b); g = np.random.default_rng(1).normal(0, 2.2, (size[1], size[0], 1)).astype(np.float32)   # paper grain
     for i in todo:
         p = B / "f" / f"{i:05d}.jpg"
         if p.exists() and not only: continue
         t0 = time.time(); hz = m.pose(i / FPS); s.render.filepath = str(B.resolve() / f"tmp{a}.exr"); bpy.ops.render.render(write_still=True)
-        x = real.finish(*real.read(s.render.filepath), film, i / FPS) if film else look.ink(look.read(s.render.filepath), world.sky(*size, int(np.clip(hz, .02, 2) * size[1]), i / FPS)) + g
+        if film: x = real.finish(*real.read(s.render.filepath), film, i / FPS)
+        else: L = look.read(s.render.filepath); x = look.ink(L, world.sky(*size, int(np.clip(hz, .02, 2) * size[1]), i / FPS)) + g; x = m.tone(x, L, i / FPS) if hasattr(m, "tone") else x
         x = brand(cap.lay(np.clip(x, 0, 255), i / FPS), size); cv2.imwrite(str(p), x.astype(np.uint8), [1, 95]); print("frame", i, round(time.time() - t0, 1), "s", flush=True)
 
 
