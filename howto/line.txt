@@ -226,4 +226,12 @@ windmill en
 windmill hi
 windmill te
 windmill kn
+press en
+press hi
+press te
+press kn
+finger en
+finger hi
+finger te
+finger kn
 again 52126529343   long car
