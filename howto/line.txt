@@ -44,16 +44,16 @@ vacuum kn
 abs hi
 abs te
 abs kn
+wheel en
+wheel hi
+wheel te
+wheel kn
 new 52363958745 abs en
 new 52691190854 abs hi
 new 52726565622 abs te
 new 52765395054 abs kn
 new 52469416920 geyser te
 new 52536480167 diode te
-wheel en
-wheel hi
-wheel te
-wheel kn
 pulley en
 pulley hi
 pulley te

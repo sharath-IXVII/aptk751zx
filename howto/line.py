@@ -1,4 +1,4 @@
-"""Starts the next film of howto/line.txt when no film is being rendered, so that the machines are never full when a film has to be posted.
+"""A film that failed gets one more try by itself. Starts the next film of howto/line.txt when no film is being rendered, so that the machines are never full when a film has to be posted.
 python howto/line.py         -> starts it        python howto/line.py show -> only says what it would do"""
 import json, os, subprocess, sys
 from pathlib import Path
@@ -7,6 +7,9 @@ REPO = "repos/" + os.getenv("GITHUB_REPOSITORY", "sharath-ixvii/aptk751zx") + "/
 
 def api(*a): r = subprocess.run(["gh", "api", *a], capture_output=True, text=True, check=True).stdout; return json.loads(r) if r.strip() else {}
 def runs(flow): return [r for p in (1, 2, 3) for r in api(f"{REPO}/workflows/{flow}/runs?per_page=100&page={p}")["workflow_runs"]]
+
+
+def failed(q): r = max(q, key=lambda r: r["id"]); return r["id"] if r["run_attempt"] == 1 and r["conclusion"] != "success" and r["created_at"] > "2026-12-31" else 0   # its missing parts are made once more by themselves
 
 
 def pick(lines, films, longs):
@@ -19,7 +22,11 @@ def pick(lines, films, longs):
         elif a[0] == "new":   # once more from the beginning, as long as RUN is still the newest render of this film
             q = [r for r in films if r["display_title"] == f"Film {a[2]} ({a[3]})"]
             if q and str(max(r["id"] for r in q)) == a[1]: return a
-        elif not any(r["display_title"] == f"Film {a[0]} ({a[1]})" for r in films): return a
+            if q and failed(q): return ["again", str(failed(q)), *a[2:]]
+        else:
+            q = [r for r in films if r["display_title"] == f"Film {a[0]} ({a[1]})"]
+            if not q: return a
+            if failed(q): return ["again", str(failed(q)), *a]
     return None
 
 
