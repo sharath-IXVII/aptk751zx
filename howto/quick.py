@@ -61,6 +61,7 @@ class Thing(Part):
                 elif k == "beat": u = (a[1] * (t - max(on, 0))) % 1; z = z * (1 - a[0] * g * math.exp(-((u - .15) / .08) ** 2) - .55 * a[0] * g * math.exp(-((u - .42) / .08) ** 2))   # beat = (how much, per second)
                 elif k == "door": u = (a[1] * (t - max(on, 0)) + a[2]) % 1; q[x] += -a[0] * 1.0 * g * min(1, max(0, 1.6 * math.sin(TAU * u)))   # door = (open angle, per second, when)
                 elif k == "breathe": z = z * (1 - a[0] * g * math.sin(TAU * a[1] * t))   # breathe = (how much, per second), big when a bob of the same speed is low
+                elif k == "wave": p.x += a[0] * g * math.sin(TAU * (a[1] * (t - max(on, 0)) - a[2])) * (1 if t - on > a[2] / a[1] else 0)   # a wave that runs along: (how far, per second, how late)
                 elif k == "bob": p[x] += a[0] * math.sin(a[1] * (t - on)) * g
                 else: p += Vector((math.sin(t * 71), 0, math.sin(t * 83 + 1))) * a * g
         if self.m0 and not self.keep:

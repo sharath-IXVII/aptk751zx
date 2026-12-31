@@ -114,4 +114,16 @@ led en
 led hi
 led te
 led kn
+eye en
+eye hi
+eye te
+eye kn
+radar en
+radar hi
+radar te
+radar kn
+ear en
+ear hi
+ear te
+ear kn
 again 52126529343   long car
