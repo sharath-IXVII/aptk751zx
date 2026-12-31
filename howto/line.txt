@@ -210,4 +210,12 @@ catapult en
 catapult hi
 catapult te
 catapult kn
+microwave en
+microwave hi
+microwave te
+microwave kn
+speaker en
+speaker hi
+speaker te
+speaker kn
 again 52126529343   long car
