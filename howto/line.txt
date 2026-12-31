@@ -162,4 +162,12 @@ keyboard en
 keyboard hi
 keyboard te
 keyboard kn
+mechclock en
+mechclock hi
+mechclock te
+mechclock kn
+tubelight en
+tubelight hi
+tubelight te
+tubelight kn
 again 52126529343   long car

@@ -124,9 +124,9 @@ class Quick(Film, Arrows):
     # --- the film
     def build(self):
         self.story.scene(self, G); self.S["ar"] = []; self.arrows(tuple(a[3] for a in self.ars)); self.dots = {}
-        for k, c, a, *_ in self.fl:   # dots of one colour share one pool, as big as the busiest moment can need
-            self.dots.setdefault(c, []).append(a[2] if k == "cloud" else a[1])
-        for c, ns in self.dots.items(): self.pools[c] = pool(min(260, sum(sorted(ns)[-3:])), _cloud() if c in ("smoke", "steam") else ball(.034, sub=2), mat("#8d8790") if c == "smoke" else mat("#f4f7f7", glow=.95) if c == "steam" else mat(c, glow=1.1), ink=c == "smoke")
+        for k, c, a, *_, j in self.fl:   # dots of one colour share one pool, as big as the busiest moment can need
+            d = self.dots.setdefault(c, {}); d[j] = d.get(j, 0) + (a[2] if k == "cloud" else a[1])
+        for c, ns in self.dots.items(): self.pools[c] = pool(min(400, max(ns.values())), _cloud() if c in ("smoke", "steam") else ball(.034, sub=2), mat("#8d8790") if c == "smoke" else mat("#f4f7f7", glow=.95) if c == "steam" else mat(c, glow=1.1), ink=c == "smoke")
         if self.rains: self.pools["wind"] = POOLS["wind"]()
     def motion(self):
         [q.fix() for q in self.things]; R = self.R; self.fl_ = [(k, c, a, R(x, i), R(y, i + 1)) for k, c, a, x, y, i in self.fl]; self.cam_ = sorted(((R(r, c), r is None, a, d, math.radians(y), math.radians(p)) for r, c, a, d, y, p in self.cams), key=lambda x: x[0]); self.ar_ = [(R(r), a, v, R(o, i + 1)) for r, a, v, c, o, i in self.ars]; self.nt_ = [(R(a, c), R(b, c + 1)) for a, b, c in self.nights]; self.rn_ = [(R(a, c), R(b, c + 1), x, y) for a, b, x, y, c in self.rains]
