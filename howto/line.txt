@@ -126,4 +126,12 @@ ear en
 ear hi
 ear te
 ear kn
+lightning en
+lightning hi
+lightning te
+lightning kn
+remote en
+remote hi
+remote te
+remote kn
 again 52126529343   long car
