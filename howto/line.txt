@@ -234,4 +234,12 @@ finger en
 finger hi
 finger te
 finger kn
+screw en
+screw hi
+screw te
+screw kn
+gyro en
+gyro hi
+gyro te
+gyro kn
 again 52126529343   long car
