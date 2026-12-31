@@ -202,4 +202,12 @@ flush en
 flush hi
 flush te
 flush kn
+bridge en
+bridge hi
+bridge te
+bridge kn
+catapult en
+catapult hi
+catapult te
+catapult kn
 again 52126529343   long car
