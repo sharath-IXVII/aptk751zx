@@ -133,7 +133,8 @@ def extra(got, text):
 def line(text, lang, voice, feel=None):
     """The best of three recordings: clear, complete, nothing added, lively. `feel` is the text with [curious] and so on."""
     best = None
-    for seed in (1, 2, 3):
+    for seed in range(1, 7):
+        if seed > 3 and best[2] >= .75: break   # three takes are enough when one of them is clear
         t = time.time(); a, ended = say(feel or text, lang, voice, seed); a = tighten(a); c, got = heard(a, text, lang); more, (hz, up) = extra(got, text), lively(a / np.abs(a).max()); score = c - (0 if ended else .5) - (.15 if more > 4 else 0) + .025 * min(up, 5)
         print(f"take {seed}: {len(a) / SR:.1f} s, clear {c:.2f}, ended {ended}, added {more}, pitch {hz}, lively {up}, score {score:.3f}, took {time.time() - t:.0f} s | {got}", flush=True)
         if best is None or score > best[0]: best = (score, a, c)

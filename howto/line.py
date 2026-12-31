@@ -16,6 +16,9 @@ def pick(lines, films, longs):
         a = l.split()
         if a[0] == "again":
             if any(str(r["id"]) == a[1] and r["run_attempt"] == 1 and r["conclusion"] != "success" for r in films + longs): return a
+        elif a[0] == "new":   # once more from the beginning, as long as RUN is still the newest render of this film
+            q = [r for r in films if r["display_title"] == f"Film {a[2]} ({a[3]})"]
+            if q and str(max(r["id"] for r in q)) == a[1]: return a
         elif not any(r["display_title"] == f"Film {a[0]} ({a[1]})" for r in films): return a
     return None
 
@@ -25,4 +28,4 @@ if __name__ == "__main__":
     print("next:", " ".join(a) if a else "nothing (a film is being rendered, or the line is empty)")
     if a and "show" not in sys.argv:
         if a[0] == "again": api("-X", "POST", f"{REPO}/runs/{a[1]}/rerun-failed-jobs")
-        else: api("-X", "POST", f"{REPO}/workflows/howto.yml/dispatches", "-f", "ref=main", "-f", f"inputs[story]={a[0]}", "-f", f"inputs[lang]={a[1]}")
+        else: a = a[-2:]; api("-X", "POST", f"{REPO}/workflows/howto.yml/dispatches", "-f", "ref=main", "-f", f"inputs[story]={a[0]}", "-f", f"inputs[lang]={a[1]}")

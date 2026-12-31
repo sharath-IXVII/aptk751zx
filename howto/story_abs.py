@@ -15,7 +15,6 @@ LINES = [
 ]
 YELLOW = set("abs raining fast cow lock slides straight turns jumps hay safe why rolling holds locked water steer press leave slow ring teeth sensor counts stop computer valve go rolls squeezes fifteen same hold around shakes saving".split())
 MODEL = "abs"
-LOOK = "rain"      # the film look of real.py: evening, wet road, street lamps
 
 
 def sounds(tl):

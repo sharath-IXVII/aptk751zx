@@ -1,6 +1,7 @@
 # The render line: one film at a time, top to bottom. The hourly run (daily.yml, job "line") starts the next one when no film is being rendered.
 # "TOPIC LANG" starts a new render, once (a line whose film has already been started is skipped; an old line can be removed).
 # Shorts always go first (owner, 27 December 2026): a line with the word "long" in it only starts when no short is left in the line.
+# "new RUN TOPIC LANG" renders a film once more from the beginning (RUN = its newest render, which failed).
 # "again RUN" goes on with a cancelled or failed render: what was finished is kept.
 again 52110797279   clutch hi
 again 52110812734   clutch kn
@@ -43,4 +44,10 @@ vacuum kn
 abs hi
 abs te
 abs kn
+new 52363958745 abs en
+new 52691190854 abs hi
+new 52726565622 abs te
+new 52765395054 abs kn
+new 52469416920 geyser te
+new 52536480167 diode te
 again 52126529343   long car
