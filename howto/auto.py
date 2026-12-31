@@ -47,7 +47,8 @@ def voice(log, need=.75):
     out = []
     for part in re.split(r"(?m)^== ", log)[1:]:
         t = [(float(s), float(c), e) for c, e, s in re.findall(r"clear ([\d.]+), ended (\w+),.*?score (-?[\d.]+)", part)]
-        if not t or max(t)[1] < need or max(t)[2] != "True": out.append("voice of: " + part.split("\n")[0][:40])
+        cut = [(float(l) + float(r), min(float(l), float(r))) for l, r in re.findall(r"cut at [\d.]+: ([\d.]+) ([\d.]+)", part)]   # two lines said in one breath: each half was also listened to by itself, and the best cut is the one in the film
+        if not t or (max(cut)[1] if cut else max(t)[1]) < need or max(t)[2] != "True": out.append("voice of: " + part.split("\n")[0][:40])
     return out
 
 

@@ -46,9 +46,20 @@ def _k16(a): from scipy.signal import resample_poly; return resample_poly(a, 2, 
 def _bare(s): import re; return re.sub(r"[^\w\u0900-\u0D7F]|[\u200c\u200d]", "", s)
 
 
+def pieces(a, most=9.0):
+    """The recording cut at its pauses into parts of at most about `most` seconds. The listening program can only write about 120 letters of Telugu or Kannada at a time; a longer line would be cut off in the middle of a word."""
+    q = [(s + t) // 2 for s, t in silences(a, .1) if s and t < len(a)]; out, i = [], 0
+    while len(a) - i > most * SR:
+        ok = [c for c in q if i + 2 * SR < c <= i + most * SR and len(a) - c > SR]
+        if not ok: ok = [c for c in q if c > i + most * SR and len(a) - c > SR][:1]
+        if not ok: break
+        out.append(a[i:ok[-1]]); i = ok[-1]
+    return out + [a[i:]]
+
+
 def heard(a, text, lang):
-    """0..1: how much of the sentence a listening program understands. Used only to compare recordings of the same line."""
-    import difflib; t = _listener().transcribe(_k16(a), language=lang, fp16=False, verbose=None, regroup=False).text; return difflib.SequenceMatcher(None, _bare(t), _bare(text), autojunk=False).ratio(), t
+    """0..1: how much of the sentence a listening program understands."""
+    import difflib; t = " ".join(_listener().transcribe(_k16(x), language=lang, fp16=False, verbose=None, regroup=False).text for x in pieces(a)); return difflib.SequenceMatcher(None, _bare(t), _bare(text), autojunk=False).ratio(), t
 
 
 def weight(w):
