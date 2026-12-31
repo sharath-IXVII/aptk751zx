@@ -7,4 +7,4 @@ print(*[",".join(map(str, ts[i::3])) for i in range(3)])
 P
 )
 i=0; for g in $G; do (i=$i; d=$D/q_$i; mkdir -p $d/build/how; cp $D/build/how/timeline.json $d/build/how/; ln -sfn $H $d/howto; ln -sfn $H/../ramayana $d/ramayana; cd $d; rm -rf build/how/f; timeout 170 ${PY:-python3} howto/studio.py look $T $g $Z 2>&1 | grep -E "Error|error|line " | tail -8; mv build/how/f/*.jpg $D/pics/) & i=$((i+1)); done; wait
-ls $D/pics | wc -l; ffmpeg -v error -y -pattern_type glob -i "$D/pics/*.jpg" -vf "tile=10x2:padding=3" -frames:v 1 $D/sheet.jpg
+ls $D/pics | wc -l; ffmpeg -v error -y -pattern_type glob -i "$D/pics/*.jpg" -vf "tile=$(( ($(ls $D/pics | wc -l) + K - 1) / K ))x$K:padding=3" -frames:v 1 $D/sheet.jpg

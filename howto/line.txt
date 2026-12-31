@@ -86,4 +86,16 @@ heart en
 heart hi
 heart te
 heart kn
+touch en
+touch hi
+touch te
+touch kn
+rain en
+rain hi
+rain te
+rain kn
+belt en
+belt hi
+belt te
+belt kn
 again 52126529343   long car

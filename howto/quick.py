@@ -114,6 +114,9 @@ class Quick(Film, Arrows):
     def burst(self, c, at, ref, n=40, speed=2.0, life=1.0, fall=3.0, r=1.0): self.fl.append(("burst", c, (at, n, speed, life, fall, r), ref, None, len(self.cuts) - 1)); return self
     def cloud(self, c, at, size=(.4, .2, .4), n=40, on=None, off=None, r=1.0, wild=.04, hz=1.0): self.fl.append(("cloud", c, (at, size, n, r, wild, hz), on, off, len(self.cuts) - 1)); return self
     def arrow(self, ref, at, way, c="#ffcf3a", off=None): self.ars.append([ref, at, way, c, off, len(self.cuts) - 1]); return self
+    def sky(self, c="#8fc4e6", y=-5.3, on=None, off=None):
+        """A plain backdrop just behind the things (no shadows on it): high in the sky, inside a machine, space..."""
+        return self.thing((0, y, 3), on=on, off=off).add(box(14, .05, 14, 0), mat(c, glow=.92), smooth=False, ink=False)
     def night(self, on=None, off=None): self.nights.append((on, off, len(self.cuts) - 1)); return self
     def rain(self, on=None, off=None, x=0, y=0): self.rains.append((on, off, x, y, len(self.cuts) - 1)); return self
     # --- the film
