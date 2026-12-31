@@ -194,4 +194,12 @@ motor en
 motor hi
 motor te
 motor kn
+smoke en
+smoke hi
+smoke te
+smoke kn
+flush en
+flush hi
+flush te
+flush kn
 again 52126529343   long car
