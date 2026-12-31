@@ -178,4 +178,12 @@ abacus en
 abacus hi
 abacus te
 abacus kn
+cooker en
+cooker hi
+cooker te
+cooker kn
+sky en
+sky hi
+sky te
+sky kn
 again 52126529343   long car
