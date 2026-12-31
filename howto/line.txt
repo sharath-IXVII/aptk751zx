@@ -218,4 +218,12 @@ speaker en
 speaker hi
 speaker te
 speaker kn
+generator en
+generator hi
+generator te
+generator kn
+windmill en
+windmill hi
+windmill te
+windmill kn
 again 52126529343   long car
