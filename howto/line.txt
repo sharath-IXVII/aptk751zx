@@ -146,4 +146,12 @@ gear en
 gear hi
 gear te
 gear kn
+steering en
+steering hi
+steering te
+steering kn
+waterclock en
+waterclock hi
+waterclock te
+waterclock kn
 again 52126529343   long car
