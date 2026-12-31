@@ -7,6 +7,7 @@
     p = m.person("raju", at, turn)  p.cheer(ref)  p.shrug(ref)  p.walk(ref, at, dur)  p.arms(on, off, angle)     g = the mesh tools (box, cyl, ball, rod, ringm, lathe, tube, gear)"""
 from cast import *
 from vacuum import flow as stream
+from kit import _cloud
 import topic, props
 B = -7.5; FLOOR = .34; TOP = 1.175; X = dict(x=0, y=1, z=2)          # the bench is at y = B, its top at TOP
 import sys; sys.modules.setdefault("quick", sys.modules[__name__])
@@ -27,6 +28,7 @@ class Thing(Part):
     def turn(self, ref, r, dur=.6): self.Q.append((ref, r, dur)); return self
     rot = turn
     def size(self, ref, k, dur=.6): self.Z.append((ref, k, dur)); return self
+    def noshade(self): [setattr(o, "visible_shadow", False) for o in self.o]; return self
     def spin(self, axis="y", hz=1, on=None, off=None): self.live.append(("spin", X[axis], hz * TAU, on, off, len(self.m.cuts) - 1)); return self
     def sway(self, axis="y", a=.1, hz=1, on=None, off=None): self.live.append(("sway", X[axis], (a, hz * TAU), on, off, len(self.m.cuts) - 1)); return self
     def bob(self, axis="z", a=.1, hz=1, on=None, off=None): self.live.append(("bob", X[axis], (a, hz * TAU), on, off, len(self.m.cuts) - 1)); return self
@@ -56,6 +58,8 @@ class Thing(Part):
             elif t < off + .3:
                 g = ramp(t, on, on + .3) * (1 - ramp(t, off, off + .3))
                 if k == "sway": q[x] += a[0] * math.sin(a[1] * (t - on)) * g
+                elif k == "beat": u = (a[1] * (t - max(on, 0))) % 1; z = z * (1 - a[0] * g * math.exp(-((u - .15) / .08) ** 2) - .55 * a[0] * g * math.exp(-((u - .42) / .08) ** 2))   # beat = (how much, per second)
+                elif k == "door": u = (a[1] * (t - max(on, 0)) + a[2]) % 1; q[x] += -a[0] * 1.0 * g * min(1, max(0, 1.6 * math.sin(TAU * u)))   # door = (open angle, per second, when)
                 elif k == "bob": p[x] += a[0] * math.sin(a[1] * (t - on)) * g
                 else: p += Vector((math.sin(t * 71), 0, math.sin(t * 83 + 1))) * a * g
         if self.m0 and not self.keep:

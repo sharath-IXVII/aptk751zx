@@ -4,7 +4,7 @@
     def scene(m, g): ...      (see quick.py)
 EN: one row per line, "id| Come, let's build a *pulley! ~.4": *word is yellow, ~ is the silence after it.  HI, TE, KN: the same rows without id; word|tag = picture event (tag = the English word).
 META: four rows "title | text", then a row of hashtags. SND (optional): "line.word:clank*1.2 ride>stop:motor". Every event that the scene uses gets a small sound by itself."""
-import importlib, re
+import importlib, math, re
 from pathlib import Path
 REF = re.compile(r'"([a-z][a-z0-9]*)(?:\.([a-z0-9\']+))?(?:#(\d))?([+-][\d.]+)?"')
 ENG = {}   # the English words of the film: a word without a tag gets its time from its place between tagged ones
