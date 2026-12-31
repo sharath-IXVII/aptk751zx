@@ -142,4 +142,8 @@ battery en
 battery hi
 battery te
 battery kn
+gear en
+gear hi
+gear te
+gear kn
 again 52126529343   long car
