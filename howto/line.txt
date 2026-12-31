@@ -170,4 +170,12 @@ tubelight en
 tubelight hi
 tubelight te
 tubelight kn
+mouse en
+mouse hi
+mouse te
+mouse kn
+abacus en
+abacus hi
+abacus te
+abacus kn
 again 52126529343   long car
