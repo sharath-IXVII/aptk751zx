@@ -729,11 +729,11 @@
      },
      "started": "2027-01-01T18:31+05:30",
      "tries": 1,
-     "busy": "2027-01-01T19:29+05:30",
      "fb_state": {
       "fb_vid": "1937691980728765",
       "fb": "1937691980728765"
-     }
+     },
+     "done": true
     },
     "te": {
      "url": "https://raw.githubusercontent.com/sharath-IXVII/aptk751zx/film-geyser-te/reel.mp4",
