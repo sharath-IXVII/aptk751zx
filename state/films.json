@@ -697,11 +697,11 @@
      },
      "started": "2027-01-01T14:30+05:30",
      "tries": 1,
-     "busy": "2027-01-01T15:28+05:30",
      "fb_state": {
       "fb_vid": "1177660091653336",
       "fb": "1177660091653336"
-     }
+     },
+     "done": true
     },
     "hi": {
      "url": "https://raw.githubusercontent.com/sharath-IXVII/aptk751zx/film-geyser-hi/reel.mp4",
