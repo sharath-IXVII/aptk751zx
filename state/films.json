@@ -702,11 +702,11 @@
      },
      "started": "2027-01-01T12:30+05:30",
      "tries": 1,
-     "busy": "2027-01-01T13:28+05:30",
      "fb_state": {
       "fb_vid": "1932522917750185",
       "fb": "1932522917750185"
-     }
+     },
+     "done": true
     },
     "kn": {
      "url": "https://raw.githubusercontent.com/sharath-IXVII/aptk751zx/film-geyser-kn/reel.mp4",
